@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>남해 갯벌 VR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 3학년 아이들을 위한 밝고 친근한 체험
+   IDEA: 남해 지족해협 갯벌 한가운데 서 보는 현장학습
+   PICTURE: 3D 바다·갯벌·죽방렴·창선교 (VR 화면 전체)
+   COLOUR/TYPE: 남해 바다 파랑, 갯벌 갈색, 창선교 빨강 / Noto Sans KR
+   LAYOUT: 전체 화면 3D + 왼쪽 위 시작 카드 */
+html,body{margin:0;height:100%;overflow:hidden;background:#bfe0f5;font-family:"Noto Sans KR",system-ui,sans-serif}
+canvas{display:block}
+#card{position:fixed;left:16px;top:16px;max-width:min(420px,calc(100vw - 32px));background:#fff;color:#1d2b36;border-radius:18px;padding:20px 22px;box-shadow:0 10px 30px #0003;z-index:2}
+#card h1{margin:0 0 6px;font-size:28px;line-height:1.1;font-weight:800;color:#0f5f8c}
+#card p{margin:6px 0;font-size:15px;line-height:1.5}
+#card .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+#card button{font:800 17px "Noto Sans KR",sans-serif;border:0;border-radius:12px;padding:12px 18px;min-height:48px;cursor:pointer}
+#vr{background:#0f5f8c;color:#fff}#vr:disabled{background:#9db3c2;cursor:not-allowed}
+#pc{background:#e9f2f8;color:#0f5f8c}
+#msg{font-size:13px;color:#a33;min-height:1em}
+#card.small{padding:10px 14px}#card.small .hide{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="card">
+  <h1>남해 갯벌 VR</h1>
+  <p class="hide">남해 지족해협 갯벌에서 <b>밀물과 썰물</b>을 관찰하고, 갯벌 생물을 찾고, 퀴즈를 풀어요. (약 10분)</p>
+  <p class="hide"><b>조작법:</b> 컨트롤러 레이저로 가리키고 <b>방아쇠(검지 버튼)</b>를 당기면 끝! 갯벌 바닥을 가리키고 당기면 그곳으로 이동해요.</p>
+  <div class="row"><button id="vr" disabled>VR 시작</button><button id="pc" class="hide">PC로 미리보기</button></div>
+  <p id="msg"></p>
+</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+{
+const FONT = '"Noto Sans KR", sans-serif';
+const $ = id => document.getElementById(id);
+
+// ---------- 기본 장면 ----------
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.xr.enabled = true;
+renderer.xr.setReferenceSpaceType('local-floor');
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xcfe6f5, 60, 260);
+const camera = new THREE.PerspectiveCamera(70, innerWidth/innerHeight, 0.05, 600);
+camera.rotation.order = 'YXZ';
+const rig = new THREE.Group();
+rig.add(camera);
+scene.add(rig);
+camera.position.set(0, 1.4, 0);
+
+scene.add(new THREE.HemisphereLight(0xe8f4ff, 0x7a6248, 1.1));
+const sun = new THREE.DirectionalLight(0xfff3dd, 1.6);
+sun.position.set(30, 60, 20); scene.add(sun);
+
+// 하늘
+{
+  const g = new THREE.SphereGeometry(500, 32, 16);
+  const m = new THREE.ShaderMaterial({side:THREE.BackSide, depthWrite:false, fog:false,
+    uniforms:{top:{value:new THREE.Color(0x5aa6e0)}, bot:{value:new THREE.Color(0xe4f2fb)}},
+    vertexShader:'varying float h;void main(){h=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'uniform vec3 top;uniform vec3 bot;varying float h;void main(){gl_FragColor=vec4(mix(bot,top,clamp(h*2.2,0.,1.)),1.);}'});
+  scene.add(new THREE.Mesh(g, m));
+}
+
+// ---------- 땅(육지 + 갯벌) ----------
+const LAND = 0.3;
+function groundH(x, z){
+  if (z >= 6) return LAND + Math.min(0.25, (z-6)*0.03);
+  if (z >= 5) return (z-5)*LAND;                       // 갯벌→육지 경사
+  if (z >= -40) return -1.2*(5-z)/45 + 0.03*Math.sin(x*0.9)*Math.cos(z*0.7) + 0.02*Math.sin(x*2.3+z*1.7);
+  return -1.2 - (-40-z)*0.15;                          // 바다 쪽으로 깊어짐
+}
+const ground = (() => {
+  const geo = new THREE.PlaneGeometry(90, 90, 120, 120);
+  geo.rotateX(-Math.PI/2); geo.translate(0, 0, -20);
+  const pos = geo.attributes.position, col = [];
+  const mud = new THREE.Color(0x6e5640), mud2 = new THREE.Color(0x8a6f52), sand = new THREE.Color(0xd8c39a), grass = new THREE.Color(0x6f9a4c);
+  for (let i=0;i<pos.count;i++){
+    const x=pos.getX(i), z=pos.getZ(i), y=groundH(x,z); pos.setY(i,y);
+    let c;
+    if (z > 9) c = grass.clone();
+    else if (z > 5) c = sand.clone();
+    else c = mud.clone().lerp(mud2, 0.5+0.5*Math.sin(x*0.5+z*0.8)*Math.cos(z*0.3));
+    col.push(c.r,c.g,c.b);
+  }
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col,3));
+  geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({vertexColors:true, roughness:0.85, metalness:0.05}));
+  scene.add(m); return m;
+})();
+// 바다 밑바닥(먼 곳)
+{ const sea = new THREE.Mesh(new THREE.PlaneGeometry(800,800), new THREE.MeshStandardMaterial({color:0x4a5a52}));
+  sea.rotation.x=-Math.PI/2; sea.position.y=-6; scene.add(sea); }
+
+// 바닷물
+const water = new THREE.Mesh(new THREE.PlaneGeometry(900, 900),
+  new THREE.MeshStandardMaterial({color:0x2a7fae, transparent:true, opacity:0.82, roughness:0.15, metalness:0.2}));
+water.rotation.x = -Math.PI/2; water.renderOrder = 1; scene.add(water);
+const HIGH = 0.22, LOW = -1.45;
+let level = HIGH;
+
+// 갯벌 구멍(장식)
+{
+  const g = new THREE.CircleGeometry(0.035, 8); g.rotateX(-Math.PI/2);
+  const inst = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({color:0x2b2018}), 260);
+  const d = new THREE.Object3D();
+  for (let i=0;i<260;i++){ const x=(Math.random()-0.5)*34, z=4-Math.random()*30;
+    d.position.set(x, groundH(x,z)+0.006, z); d.updateMatrix(); inst.setMatrixAt(i, d.matrix); }
+  scene.add(inst);
+}
+
+// ---------- 글자 스프라이트 ----------
+function label(text, w=6){
+  const c = document.createElement('canvas'); c.width=512; c.height=128;
+  const x = c.getContext('2d');
+  const draw = () => { x.clearRect(0,0,512,128); x.fillStyle='rgba(255,255,255,.88)';
+    x.beginPath(); x.roundRect(6,14,500,100,40); x.fill();
+    x.fillStyle='#173447'; x.font=`800 58px ${FONT}`; x.textAlign='center'; x.textBaseline='middle'; x.fillText(text,256,66); tex.needsUpdate=true; };
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map:tex, depthWrite:false, fog:false}));
+  s.scale.set(w, w/4, 1); draw(); redrawers.push(draw); return s;
+}
+const redrawers = [];
+
+// ---------- 남해 풍경 ----------
+const brown = new THREE.MeshStandardMaterial({color:0x5b4330, roughness:0.9});
+function jukbangryeom(x, z, rot){
+  const g = new THREE.Group();
+  const post = new THREE.CylinderGeometry(0.12, 0.14, 5.2, 6);
+  const screen = new THREE.MeshStandardMaterial({color:0x8c7a4e, transparent:true, opacity:0.55, side:THREE.DoubleSide});
+  for (const side of [-1,1]){
+    let prev=null;
+    for (let i=0;i<=9;i++){
+      const p = new THREE.Vector3(side*i*1.1, 0, i*1.6);
+      const m = new THREE.Mesh(post, brown); m.position.set(p.x, -0.6, p.z); g.add(m);
+      if (prev){ const len = prev.distanceTo(p); const f = new THREE.Mesh(new THREE.PlaneGeometry(len, 2.4), screen);
+        f.position.set((p.x+prev.x)/2, -0.9, (p.z+prev.z)/2); f.rotation.y = Math.atan2(-(p.z-prev.z), p.x-prev.x); g.add(f); }
+      prev = p;
+    }
+  }
+  for (let a=0;a<12;a++){ const m = new THREE.Mesh(post, brown); m.position.set(Math.cos(a/12*Math.PI*2)*1.3, -0.6, -1.4+Math.sin(a/12*Math.PI*2)*1.3); g.add(m); }
+  g.position.set(x, 0, z); g.rotation.y = rot; scene.add(g);
+}
+jukbangryeom(-14, -40, 0.2);
+jukbangryeom(13, -46, -0.3);
+{ const l = label('죽방렴', 11); l.position.set(-14, 5.5, -38); scene.add(l); }
+
+// 섬들
+function island(x, z, r, h, name){
+  const m = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 12, 0, Math.PI*2, 0, Math.PI/2), new THREE.MeshStandardMaterial({color:0x4d7a3f, roughness:1}));
+  m.scale.y = h/r; m.position.set(x, -1, z); scene.add(m);
+  if (name){ const l = label(name, 12); l.position.set(x, h+3, z); scene.add(l); }
+}
+island(-30, -62, 9, 7, '농가섬'); island(26, -70, 7, 5); island(-6, -95, 12, 9);
+for (let i=0;i<10;i++){ const a=i/10; island(-160+a*320, -170-Math.sin(a*9)*20, 30+((i*37)%20), 18+((i*13)%12)); }
+for (let i=0;i<6;i++){ island(-70-i*6, 10-i*22, 14, 14+i%3*4); island(75+i*5, 5-i*24, 14, 12+i%2*6); }
+
+// 창선교 (빨간 다리)
+{
+  const red = new THREE.MeshStandardMaterial({color:0xc8322a, roughness:0.5});
+  const g = new THREE.Group();
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(80, 0.8, 4), red); deck.position.y = 7; g.add(deck);
+  for (const x of [-38,-22,22,38]){ const p = new THREE.Mesh(new THREE.BoxGeometry(1.6,14,1.6), new THREE.MeshStandardMaterial({color:0xd7d0c4})); p.position.set(x,0,0); g.add(p); }
+  for (const s of [-1.8, 1.8]){
+    const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(-22,7,s), new THREE.Vector3(0,22,s), new THREE.Vector3(22,7,s));
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 30, 0.6, 8), red));
+    for (let i=1;i<10;i++){ const t=i/10, p=curve.getPoint(t); const h=p.y-7;
+      const v=new THREE.Mesh(new THREE.BoxGeometry(0.25,h,0.25), red); v.position.set(p.x, 7+h/2, s); g.add(v); }
+  }
+  g.position.set(8, 0, -82); scene.add(g);
+  const l = label('창선교', 20); l.position.set(8, 28, -82); scene.add(l);
+}
+
+// 마을 (지족갯마을)
+{
+  const roofs = [0x2f6fb3, 0xc4482f, 0xe08a2e, 0x3a8f6b];
+  for (let i=0;i<9;i++){
+    const x = -16 + i*4 + (i%2)*0.8, z = 15 + (i%3)*3.2;
+    const h = new THREE.Group();
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(3, 2.2, 2.6), new THREE.MeshStandardMaterial({color:0xf2eee6})); wall.position.y=1.1; h.add(wall);
+    const roof = new THREE.Mesh(new THREE.ConeGeometry(2.4, 1.2, 4), new THREE.MeshStandardMaterial({color:roofs[i%4]})); roof.position.y=2.8; roof.rotation.y=Math.PI/4; h.add(roof);
+    h.position.set(x, groundH(x,z), z); scene.add(h);
+  }
+  for (let i=0;i<14;i++){ const x=-22+i*3.3, z=21+(i%2)*2;
+    const t = new THREE.Mesh(new THREE.ConeGeometry(1.1, 3.4, 7), new THREE.MeshStandardMaterial({color:0x3f6e35})); t.position.set(x, groundH(x,z)+1.7, z); scene.add(t); }
+  const l = label('지족갯마을', 7); l.position.set(-4, 6.5, 17); scene.add(l);
+}
+
+// 안전한 육지 깃발
+{
+  const g = new THREE.Group();
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,2.4,8), new THREE.MeshStandardMaterial({color:0xeeeeee})); pole.position.y=1.2; g.add(pole);
+  const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.8,0.5), new THREE.MeshStandardMaterial({color:0x28b45a, side:THREE.DoubleSide})); flag.position.set(0.42,2.1,0); g.add(flag);
+  g.position.set(-3.5, LAND, 6.3); scene.add(g);
+  const l = label('육지 (안전해요)', 1.6); l.position.set(-3.5, LAND+2.8, 6.3); scene.add(l);
+}
+
+// 물 높이 막대
+{
+  const g = new THREE.Group(); const x=3.6, z=1.5;
+  for (let i=0;i<10;i++){ const b = new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,0.25,8), new THREE.MeshStandardMaterial({color: i%2?0xffffff:0xe03b2e}));
+    b.position.y = -1.6 + i*0.25 + 0.125; g.add(b); }
+  g.position.set(x, 0, z); scene.add(g);
+  const l = label('물 높이 막대', 1.3); l.position.set(x, 1.25, z); scene.add(l);
+}
+
+// ---------- 패널(안내판)과 버튼 ----------
+const hud = new THREE.Group(); rig.add(hud);
+const PW = 1.05, PH = 0.62;
+const pc = document.createElement('canvas'); pc.width=1050; pc.height=620;
+const pctx = pc.getContext('2d');
+const ptex = new THREE.CanvasTexture(pc); ptex.colorSpace = THREE.SRGBColorSpace;
+const panel = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), new THREE.MeshBasicMaterial({map:ptex, transparent:true, depthTest:false, fog:false}));
+panel.renderOrder = 10; hud.add(panel);
+let panelData = {title:'', lines:[], foot:'', color:'#0f5f8c'};
+
+function wrap(ctx, text, maxW){
+  const out=[]; let line='';
+  for (const w of text.split(' ')){
+    const t = line ? line+' '+w : w;
+    if (ctx.measureText(t).width <= maxW){ line = t; continue; }
+    if (line) out.push(line);
+    line = '';
+    for (const ch of w){ if (ctx.measureText(line+ch).width > maxW && line){ out.push(line); line=''; } line += ch; }
+  }
+  if (line) out.push(line); return out;
+}
+function drawPanel(){
+  const c = pctx, d = panelData; c.clearRect(0,0,1050,620);
+  c.fillStyle='rgba(255,255,255,.94)'; c.beginPath(); c.roundRect(4,4,1042,612,40); c.fill();
+  c.fillStyle=d.color; c.beginPath(); c.roundRect(4,4,1042,110,[40,40,0,0]); c.fill();
+  c.fillStyle='#fff'; c.font=`800 56px ${FONT}`; c.textBaseline='middle'; c.fillText(d.title, 44, 60);
+  c.fillStyle='#1d2b36'; c.font=`500 40px ${FONT}`; c.textBaseline='top';
+  let y = 140;
+  for (const para of d.lines){ for (const ln of wrap(c, para, 960)){ if (y < 520) c.fillText(ln, 44, y); y += 54; } y += 10; }
+  if (d.foot){ c.fillStyle=d.color; c.font=`800 40px ${FONT}`; c.fillText(d.foot, 44, 548); }
+  ptex.needsUpdate = true;
+}
+redrawers.push(drawPanel);
+function setPanel(title, lines, foot='', color='#0f5f8c'){ panelData = {title, lines, foot, color}; drawPanel(); }
+
+const buttons = [];
+function makeButton(){
+  const c = document.createElement('canvas'); c.width=512; c.height=150;
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.123), new THREE.MeshBasicMaterial({map:tex, transparent:true, depthTest:false, fog:false}));
+  m.renderOrder = 11; m.visible = false; hud.add(m);
+  const b = {mesh:m, c, tex, text:'', bg:'#0f5f8c', action:null, kind:'button'};
+  b.draw = () => { const x=c.getContext('2d'); x.clearRect(0,0,512,150);
+    x.fillStyle=b.bg; x.beginPath(); x.roundRect(4,4,504,142,36); x.fill();
+    x.fillStyle='#fff'; x.font=`800 ${b.text.length>9?40:50}px ${FONT}`; x.textAlign='center'; x.textBaseline='middle'; x.fillText(b.text,256,78); tex.needsUpdate=true; };
+  m.userData.ref = b; buttons.push(b); redrawers.push(() => b.mesh.visible && b.draw()); return b;
+}
+for (let i=0;i<3;i++) makeButton();
+function setButtons(list){
+  buttons.forEach((b,i) => { const it = list[i];
+    b.mesh.visible = !!it; if (!it) return;
+    b.text = it.label; b.bg = it.color || '#0f5f8c'; b.action = it.onClick; b.draw();
+    const n = list.length, gap = 0.46;
+    b.mesh.position.set((i-(n-1)/2)*gap, -PH/2-0.1, 0.002); });
+}
+
+let hudMode = 'center';
+function layoutHud(){
+  if (hudMode === 'center'){ panel.position.set(0, 0, 0); panel.scale.setScalar(1); }
+  else { panel.position.set(0, 0.42, 0); panel.scale.setScalar(0.8); }
+  buttons.forEach(b => { b.mesh.position.y = hudMode==='center' ? -PH/2-0.1 : 0.42-PH*0.31-0.08; b.mesh.scale.setScalar(hudMode==='center'?1:0.75); });
+}
+
+// ---------- 갯벌 생물 ----------
+const INFO = {
+  crab: ['칠게', '갯벌 구멍에 사는 게예요. 옆으로 걷고, 썰물 때 밖으로 나와 갯벌 흙 속 먹이를 먹어요.'],
+  clam: ['바지락', '갯벌 흙 속에 숨어 살아요. 바닷물을 빨아들여 그 속의 먹이를 걸러 먹어요. 남해 갯벌의 대표 조개예요.'],
+  ssok: ['쏙', '갯벌에 깊은 구멍을 파고 사는 새우 닮은 동물이에요. 남해 문항마을은 붓으로 쏙을 잡는 체험으로 유명해요.'],
+  oyster: ['굴', '바위에 단단히 붙어 살아요. 밀물 때 바닷물이 들어오면 껍데기를 열고 먹이를 먹어요.'],
+  octo: ['낙지', '갯벌 구멍 속에 숨어 사는 연체동물이에요. 다리가 8개 있어요.'],
+};
+const M = (c, r=0.6) => new THREE.MeshStandardMaterial({color:c, roughness:r});
+function makeCrab(){
+  const g = new THREE.Group(), body = M(0x9a6a3c);
+  const b = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 8), body); b.scale.set(1.3,0.5,1); b.position.y=0.04; g.add(b);
+  for (const s of [-1,1]){
+    for (let i=0;i<4;i++){ const l = new THREE.Mesh(new THREE.BoxGeometry(0.11,0.012,0.012), body); l.position.set(s*0.12, 0.025, -0.04+i*0.028); l.rotation.z = s*0.4; g.add(l); }
+    const cl = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), M(0xd98a4a)); cl.position.set(s*0.06, 0.05, 0.09); g.add(cl);
+    const e = new THREE.Mesh(new THREE.CylinderGeometry(0.006,0.006,0.05), M(0x222222)); e.position.set(s*0.025,0.09,0.05); g.add(e);
+  }
+  g.scale.setScalar(1.6); return g;
+}
+function makeClam(){
+  const g = new THREE.Group();
+  const s = new THREE.Mesh(new THREE.SphereGeometry(0.06, 14, 8), M(0xbfae94, 0.4)); s.scale.set(1.1,0.4,0.85); s.position.y=0.012; g.add(s);
+  const r = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.004, 6, 20), M(0x6f5a44)); r.rotation.x=Math.PI/2; r.position.y=0.03; g.add(r);
+  g.scale.setScalar(1.7); return g;
+}
+function makeHole(){
+  const g = new THREE.Group();
+  const h = new THREE.Mesh(new THREE.CircleGeometry(0.07, 14), new THREE.MeshBasicMaterial({color:0x1d140e})); h.rotation.x=-Math.PI/2; h.position.y=0.008; g.add(h);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.018, 6, 18), M(0x5c4632)); rim.rotation.x=Math.PI/2; rim.position.y=0.01; g.add(rim);
+  return g;
+}
+function makeSsok(){
+  const g = new THREE.Group(), mat = M(0xc98a5e);
+  for (let i=0;i<5;i++){ const seg = new THREE.Mesh(new THREE.SphereGeometry(0.035-i*0.004, 8, 6), mat); seg.position.y = 0.04 + i*0.045; g.add(seg); }
+  for (const s of [-1,1]){ const cl = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 6), M(0xe0a070)); cl.scale.set(0.6,1.6,0.6); cl.position.set(s*0.05, 0.25, 0); g.add(cl); }
+  g.scale.setScalar(1.5); return g;
+}
+function makeOyster(){
+  const g = new THREE.Group();
+  const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 0), M(0x777a7c, 0.95)); rock.scale.y=0.55; rock.position.y=0.08; g.add(rock);
+  for (let i=0;i<5;i++){ const o = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), M(0xd9d4c7, 0.8)); o.scale.set(1.2,0.3,0.8);
+    o.position.set(Math.cos(i*1.3)*0.15, 0.2+(i%2)*0.03, Math.sin(i*1.3)*0.12); o.rotation.y=i; g.add(o); }
+  return g;
+}
+function makeOcto(){
+  const g = new THREE.Group(), mat = M(0x9c5b52, 0.5);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 10), mat); head.scale.set(1,1.3,1); head.position.y=0.08; g.add(head);
+  for (let i=0;i<8;i++){ const a=i/8*Math.PI*2; const t = new THREE.Mesh(new THREE.CylinderGeometry(0.008,0.016,0.22,6), mat);
+    t.position.set(Math.cos(a)*0.12, 0.015, Math.sin(a)*0.12); t.rotation.set(Math.sin(a)*Math.PI/2.2, 0, -Math.cos(a)*Math.PI/2.2); g.add(t); }
+  for (const s of [-1,1]){ const e = new THREE.Mesh(new THREE.SphereGeometry(0.012,6,6), M(0xf0e6c8)); e.position.set(s*0.03,0.12,0.06); g.add(e); }
+  g.scale.setScalar(1.4); return g;
+}
+const KINDS = ['crab','crab','crab','clam','clam','ssok','ssok','oyster','octo'];
+const creatures = [];
+const hitGeo = new THREE.SphereGeometry(0.42, 8, 6);
+const hitMat = new THREE.MeshBasicMaterial({visible:false});
+function spawnCreatures(){
+  creatures.forEach(c => scene.remove(c.group)); creatures.length = 0;
+  const placed = [];
+  for (const kind of KINDS){
+    let x, z, tries=0;
+    do { x = (Math.random()-0.5)*22; z = 3 - Math.random()*22; tries++; }
+    while (tries<200 && (placed.some(p => Math.hypot(p[0]-x,p[1]-z) < 2.6) || Math.hypot(x-0, z-6) < 3 || Math.hypot(x-3.6,z-1.5)<1.5));
+    placed.push([x,z]);
+    const group = new THREE.Group(); group.position.set(x, groundH(x,z), z); group.rotation.y = Math.random()*6.28;
+    const look = kind==='crab'?makeCrab(): kind==='clam'?makeClam(): kind==='ssok'?makeHole(): kind==='oyster'?makeOyster(): (()=>{ const g=makeHole(); g.add(makeOcto()); return g; })();
+    group.add(look);
+    // 반짝이 표시(찾기 쉽게)
+    const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.08), new THREE.MeshBasicMaterial({color:0xffd34d}));
+    star.position.y = 0.6; group.add(star);
+    const glint = new THREE.Mesh(new THREE.RingGeometry(0.26, 0.33, 24), new THREE.MeshBasicMaterial({color:0xfff6b0, transparent:true, opacity:0.7, side:THREE.DoubleSide}));
+    glint.rotation.x = -Math.PI/2; glint.position.y = 0.02; group.add(glint);
+    const hit = new THREE.Mesh(hitGeo, hitMat); hit.position.y = 0.15; group.add(hit);
+    scene.add(group);
+    const c = {kind, group, look, glint, star, hit, found:false, extra:null, t:Math.random()*6, kindObj:'creature'};
+    hit.userData.ref = c; c.kindTag = 'creature'; creatures.push(c);
+  }
+}
+
+// ---------- 이동 표시 ----------
+const marker = new THREE.Mesh(new THREE.RingGeometry(0.22, 0.3, 32), new THREE.MeshBasicMaterial({color:0x3cd070, side:THREE.DoubleSide, transparent:true, opacity:0.9, depthTest:false}));
+marker.rotation.x = -Math.PI/2; marker.renderOrder = 5; marker.visible = false; scene.add(marker);
+
+// ---------- 상태(게임 흐름) ----------
+let state = 'intro', simT = 6, speed = 0.35, fast = false, lastDir = -1, lowCount = 0, highCount = 0;
+let exploreT = 0, rising = false, riseT = 0, foundN = 0, quizI = 0, score = 0, doneT = 0, notice = '', noticeT = 0;
+const EXPLORE_SEC = 210, RISE_SEC = 60;
+const PERIOD = 12.42;
+const tideAt = t => (HIGH+LOW)/2 + (HIGH-LOW)/2*Math.cos(2*Math.PI*(t-6)/PERIOD);
+const clock = t => { const h = Math.floor(t)%24, m = Math.floor((t%1)*60); return `${h<12?'오전':'오후'} ${((h+11)%12)+1}시 ${String(m).padStart(2,'0')}분`; };
+
+function goHome(){ teleportTo(new THREE.Vector3(0, 0, 8.2), true); }
+function intro(){
+  state='intro'; hudMode='center'; layoutHud(); level = HIGH; simT = 6;
+  creatures.forEach(c => scene.remove(c.group)); creatures.length = 0;
+  setPanel('남해 지족해협 갯벌에 왔어요!', [
+    '여기는 남해 지족갯마을이에요. 멀리 빨간 창선교와 바다에 박힌 나무 울타리(죽방렴)가 보이나요?',
+    '컨트롤러 레이저로 버튼을 가리키고 방아쇠(검지 버튼)를 당겨 보세요.'], '① 관찰  ② 탐험  ③ 퀴즈');
+  setButtons([{label:'시작하기', onClick: startTide}]);
+}
+function startTide(){
+  state='tide'; simT = 6; lowCount = highCount = 0; lastDir = -1; fast = false; speed = 0.35;
+  updateTidePanel(); tideButtons();
+}
+function tideButtons(){
+  setButtons([{label: fast ? '보통 속도로' : '시간 빨리 감기 ▶▶', color: fast?'#b4562a':'#0f5f8c', onClick(){ fast=!fast; speed = fast?1.6:0.35; tideButtons(); }}]);
+}
+function updateTidePanel(){
+  const dir = Math.sign(tideAt(simT+0.05)-tideAt(simT));
+  const what = dir>0 ? '밀물 ↑ 바닷물이 들어오고 있어요' : '썰물 ↓ 바닷물이 빠지고 있어요';
+  const lines = [`지금 시각: ${clock(simT)}`, what];
+  if (noticeT>0) lines.push('★ ' + notice);
+  else lines.push('빨간·하얀 물 높이 막대와 죽방렴 기둥을 잘 보세요.');
+  setPanel('① 밀물과 썰물 관찰', lines, `하루 동안 만조 ${highCount}번 · 간조 ${lowCount}번`);
+}
+function endTide(){
+  state='tideDone';
+  setPanel('관찰 끝! 무엇을 알았나요?', [
+    `하루 동안 바닷물이 ${highCount}번 들어오고(밀물) ${lowCount}번 빠졌어요(썰물).`,
+    '밀물과 썰물은 하루에 보통 두 번씩, 약 12시간 25분마다 되풀이돼요.',
+    '썰물 때 드러나는 넓은 진흙 땅이 바로 갯벌이에요!'], '다음: 갯벌에 나가 생물 찾기');
+  setButtons([{label:'갯벌로 나가기', onClick: startExplore}]);
+}
+function startExplore(){
+  state='explore'; level = LOW; exploreT = 0; rising = false; riseT = 0; foundN = 0;
+  spawnCreatures(); hudMode='top'; layoutHud(); setButtons([]); updateExplorePanel();
+}
+function updateExplorePanel(){
+  if (rising) { setPanel('밀물이 들어와요!', ['초록 깃발이 있는 육지로 빨리 돌아가요!', '육지 쪽 땅을 가리키고 방아쇠를 당기면 이동해요.'], `찾은 생물 ${foundN}/${KINDS.length}`, '#b4562a'); return; }
+  const left = Math.max(0, EXPLORE_SEC-exploreT), mm = Math.floor(left/60), ss = String(Math.floor(left%60)).padStart(2,'0');
+  const lines = noticeT>0 ? [notice] : ['반짝이는 동그라미를 찾아 가리키고 방아쇠를 당겨요.', '갯벌 바닥을 가리키고 당기면 그곳으로 이동해요.'];
+  setPanel('② 썰물! 갯벌 생물 찾기', lines, `찾은 생물 ${foundN}/${KINDS.length}   ·   밀물까지 ${mm}:${ss}`);
+}
+function findCreature(c){
+  if (c.found || state!=='explore') return;
+  c.found = true; foundN++; c.glint.visible = false; c.star.visible = false; c.hit.visible = false;
+  if (c.kind==='ssok'){ const s = makeSsok(); s.position.y = -0.3; c.group.add(s); c.extra = s; }
+  if (c.kind==='clam'){ c.look.position.y = 0.08; }
+  const [name, text] = INFO[c.kind];
+  notice = `${name} 발견! ${text}`; noticeT = 7; updateExplorePanel();
+  if (foundN === KINDS.length) startRising();
+}
+function startRising(){ if (rising) return; rising = true; riseT = 0; noticeT = 0; updateExplorePanel(); }
+function startQuiz(){ state='quiz'; quizI = 0; score = 0; hudMode='center'; layoutHud(); showQuestion(); }
+const QUIZ = [
+  ['바닷물이 들어와 바다의 높이가 높아지는 것은?', ['밀물','썰물'], 0, '바닷물이 밀려 들어오는 것이 밀물, 빠져나가는 것이 썰물이에요.'],
+  ['썰물 때 드러나는 넓은 진흙 땅을 무엇이라고 할까요?', ['갯벌','모래사막','논'], 0, '갯벌에는 게, 조개, 쏙, 낙지 같은 많은 생물이 살아요.'],
+  ['밀물과 썰물은 하루에 보통 몇 번씩 일어날까요?', ['1번씩','2번씩','5번씩'], 1, '하루에 보통 두 번씩, 약 12시간 25분마다 되풀이돼요.'],
+  ['지족해협의 죽방렴은 무엇을 이용해 멸치를 잡을까요?', ['빠른 물살','큰 배','낚싯대'], 0, '밀물과 썰물 때 생기는 빠른 물살에 실려 온 물고기가 V자 울타리 끝에 갇혀요.'],
+  ['갯벌에 놀러 갈 때 꼭 확인해야 할 것은?', ['물때','바닷물 색','갈매기 수'], 0, '물때(밀물·썰물 시간)를 확인하고, 물이 들어오기 전에 꼭 나와야 안전해요.'],
+];
+function showQuestion(){
+  const q = QUIZ[quizI];
+  setPanel(`③ 퀴즈 ${quizI+1}/${QUIZ.length}`, [q[0]], `맞힌 문제 ${score}개`);
+  setButtons(q[1].map((t,i) => ({label:t, onClick(){ answer(i); }})));
+}
+function answer(i){
+  const q = QUIZ[quizI], ok = i===q[2]; if (ok) score++;
+  setPanel(ok ? '정답이에요! 🎉'.replace(' 🎉','') : '아쉬워요!', [ok ? q[3] : `정답은 "${q[1][q[2]]}"예요. ${q[3]}`], `맞힌 문제 ${score}개`, ok?'#1f8a4c':'#b4562a');
+  setButtons([{label: quizI<QUIZ.length-1 ? '다음 문제' : '결과 보기', onClick(){ quizI++; quizI<QUIZ.length ? showQuestion() : finish(); }}]);
+}
+function finish(){
+  state='end';
+  setPanel('체험 끝! 잘했어요', [`찾은 갯벌 생물: ${foundN}/${KINDS.length}`, `퀴즈: ${score}/${QUIZ.length}`, '헤드셋을 벗고 다음 친구에게 넘겨 주세요.'], '남해 갯벌 VR');
+  setButtons([{label:'다음 친구 시작', color:'#1f8a4c', onClick(){ goHome(); intro(); }}]);
+}
+
+// ---------- 이동 ----------
+const camWorld = new THREE.Vector3();
+function teleportTo(p, force=false){
+  camera.getWorldPosition(camWorld);
+  const offX = camWorld.x - rig.position.x, offZ = camWorld.z - rig.position.z;
+  rig.position.set(p.x - offX, groundH(p.x, p.z), p.z - offZ);
+}
+function canStand(p){ return p.y > level + 0.02 && Math.abs(p.x) < 22 && p.z < 12 && p.z > -26; }
+
+// ---------- 레이저(컨트롤러 + 마우스) ----------
+const raycaster = new THREE.Raycaster();
+const tmpM = new THREE.Matrix4();
+function interactives(){
+  const list = buttons.filter(b => b.mesh.visible).map(b => b.mesh);
+  if (state==='explore' && !rising) creatures.forEach(c => { if (!c.found) list.push(c.hit); });
+  return list;
+}
+function castFrom(origin, dir){
+  raycaster.set(origin, dir); raycaster.far = 60;
+  const hit = raycaster.intersectObjects(interactives(), false)[0];
+  if (hit) return {type:'obj', ref: hit.object.userData.ref};
+  const g = raycaster.intersectObject(ground, false)[0];
+  if (g) return {type:'ground', point: g.point, ok: canStand(g.point)};
+  return null;
+}
+function doSelect(target){
+  if (!target) return;
+  if (target.type==='obj'){
+    const r = target.ref;
+    if (r.kind==='button'){ r.action && r.action(); }
+    else findCreature(r);
+  } else if (target.type==='ground' && target.ok){ teleportTo(target.point); }
+}
+let hovered = new Set();
+function applyHover(targets){
+  const now = new Set(targets.filter(t => t && t.type==='obj').map(t => t.ref));
+  buttons.forEach(b => b.mesh.material.color.set(now.has(b) ? 0xffe28a : 0xffffff));
+  creatures.forEach(c => c.glint.material.color.set(now.has(c) ? 0x5cff8a : 0xfff6b0));
+  const g = targets.find(t => t && t.type==='ground');
+  marker.visible = !!g && !targets.some(t => t && t.type==='obj');
+  if (g){ marker.position.set(g.point.x, g.point.y+0.03, g.point.z); marker.material.color.set(g.ok ? 0x3cd070 : 0xe04a3a); }
+}
+
+const controllers = [];
+for (let i=0;i<2;i++){
+  const c = renderer.xr.getController(i);
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0), new THREE.Vector3(0,0,-1)]), new THREE.LineBasicMaterial({color:0xffffff}));
+  line.scale.z = 5; c.add(line);
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.012), new THREE.MeshBasicMaterial({color:0xffe28a})); c.add(dot);
+  c.userData = {line, target:null};
+  const fire = () => doSelect(c.userData.target);
+  c.addEventListener('selectstart', fire);   // 방아쇠
+  c.addEventListener('squeezestart', fire);  // 손잡이 버튼도 똑같이
+  c.addEventListener('connected', () => c.visible = true);
+  c.addEventListener('disconnected', () => c.visible = false);
+  rig.add(c); controllers.push(c);
+}
+
+// PC 미리보기: 드래그로 둘러보기, 클릭으로 선택
+const mouse = new THREE.Vector2(); let mouseTarget = null, drag = null;
+renderer.domElement.addEventListener('pointerdown', e => { drag = {x:e.clientX, y:e.clientY, moved:false}; });
+addEventListener('pointermove', e => {
+  mouse.set(e.clientX/innerWidth*2-1, -(e.clientY/innerHeight)*2+1);
+  if (drag && e.buttons){ const dx=e.clientX-drag.x, dy=e.clientY-drag.y; if (Math.abs(dx)+Math.abs(dy)>3) drag.moved = true;
+    camera.rotation.y -= dx*0.004; camera.rotation.x = Math.max(-1.3, Math.min(1.2, camera.rotation.x - dy*0.004)); drag.x=e.clientX; drag.y=e.clientY; }
+});
+addEventListener('pointerup', () => { if (drag && !drag.moved) doSelect(mouseTarget); drag = null; });
+addEventListener('resize', () => { camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+// ---------- 시작 버튼 ----------
+const vrBtn = $('vr'), msg = $('msg');
+if (navigator.xr){
+  navigator.xr.isSessionSupported('immersive-vr').then(ok => {
+    vrBtn.disabled = !ok;
+    if (!ok) msg.textContent = '이 기기에서는 VR을 쓸 수 없어요. PC 미리보기만 할 수 있어요.';
+  }).catch(e => { msg.textContent = 'VR 확인 중 오류: ' + e.message; });
+} else msg.textContent = '이 브라우저는 WebXR을 지원하지 않아요. 퀘스트 브라우저에서 열어 주세요.';
+vrBtn.addEventListener('click', async () => {
+  try {
+    const s = await navigator.xr.requestSession('immersive-vr', {optionalFeatures:['local-floor','hand-tracking']});
+    await renderer.xr.setSession(s);
+    $('card').style.display = 'none';
+    s.addEventListener('end', () => { $('card').style.display = ''; camera.position.set(0,1.4,0); });
+  } catch (e){ msg.textContent = 'VR을 시작하지 못했어요: ' + e.message; }
+});
+$('pc').addEventListener('click', () => $('card').classList.add('small'));
+
+// ---------- 매 프레임 ----------
+const clockT = new THREE.Clock();
+const up = new THREE.Vector3(0,1,0), fwd = new THREE.Vector3();
+let turnCool = 0, panelTick = 0, hudYaw = 0;
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clockT.getDelta(), 0.1), t = clockT.elapsedTime;
+  if (noticeT > 0) noticeT -= dt;
+
+  // 물 높이
+  if (state==='intro'){ level = HIGH - 0.08 + 0.08*Math.sin(t*0.4); }
+  else if (state==='tide'){
+    const prev = tideAt(simT); simT += dt*speed; level = tideAt(simT);
+    const dir = Math.sign(level - prev);
+    if (dir !== lastDir && dir !== 0){
+      if (dir > 0){ lowCount++; notice = '간조! 바닷물이 가장 많이 빠졌어요. 갯벌이 넓게 드러났어요.'; }
+      else { highCount++; notice = '만조! 바닷물이 가장 높이 올라왔어요. 갯벌이 물에 잠겼어요.'; }
+      noticeT = 5; lastDir = dir;
+    }
+    if ((panelTick += dt) > 0.25){ panelTick = 0; updateTidePanel(); }
+    if (simT >= 6 + PERIOD*2 + 0.2){ level = tideAt(simT); endTide(); }
+  }
+  else if (state==='tideDone'){ /* 그대로 */ }
+  else if (state==='explore'){
+    if (!rising){ exploreT += dt; level = LOW; if (exploreT >= EXPLORE_SEC) startRising(); }
+    else {
+      riseT += dt; level = LOW + (HIGH-LOW)*Math.min(1, riseT/RISE_SEC);
+      camera.getWorldPosition(camWorld);
+      if (camWorld.z > 5.5){ state='safe'; setPanel('무사히 돌아왔어요!', ['물때를 잘 지켜서 안전하게 나왔어요.', '갯벌에서는 물이 들어오기 전에 꼭 육지로 나와야 해요.'], '', '#1f8a4c');
+        hudMode='center'; layoutHud(); setButtons([{label:'퀴즈 풀기', onClick: startQuiz}]); }
+      else if (level > groundH(camWorld.x, camWorld.z) + 0.3){ goHome(); state='safe';
+        setPanel('앗, 물에 잠길 뻔했어요!', ['밀물은 생각보다 빨리 들어와요.', '진짜 갯벌에서는 물때를 확인하고 일찍 나와야 해요.'], '', '#b4562a');
+        hudMode='center'; layoutHud(); setButtons([{label:'퀴즈 풀기', onClick: startQuiz}]); }
+    }
+    if ((panelTick += dt) > 0.5){ panelTick = 0; updateExplorePanel(); }
+  }
+  else if (state==='quiz' || state==='end' || state==='safe'){ level += (HIGH - level)*dt*0.3; }
+  water.position.y = level + 0.015*Math.sin(t*1.3);
+
+  // 생물 움직임
+  for (const c of creatures){
+    c.t += dt;
+    if (c.kind==='crab' && !c.found) c.look.position.x = Math.sin(c.t*1.5)*0.12;
+    if (c.extra && c.extra.position.y < 0) c.extra.position.y += dt*0.4;
+    if (c.glint.visible){ c.glint.scale.setScalar(1 + 0.15*Math.sin(c.t*4)); c.star.position.y = 0.6 + 0.08*Math.sin(c.t*2.5); c.star.rotation.y += dt*2; }
+    c.group.visible = level < c.group.position.y + 0.05 || c.found;
+  }
+
+  // 안내판이 시선을 따라오게
+  camera.getWorldPosition(camWorld);
+  const local = rig.worldToLocal(camWorld.clone());
+  camera.getWorldDirection(fwd); const yaw = Math.atan2(-fwd.x, -fwd.z) - rig.rotation.y;
+  let dy = Math.atan2(Math.sin(yaw-hudYaw), Math.cos(yaw-hudYaw));
+  if (Math.abs(dy) > 0.6) hudYaw += dy*Math.min(1, dt*3);
+  hud.position.set(local.x, local.y - (hudMode==='center'?0.3:0.35), local.z);
+  hud.rotation.set(0, hudYaw, 0);
+  hud.translateZ(-1.3); hud.rotateX(-0.2);
+
+  // 레이저
+  const targets = [];
+  if (renderer.xr.isPresenting){
+    for (const c of controllers){
+      if (!c.visible){ continue; }
+      tmpM.identity().extractRotation(c.matrixWorld);
+      const o = new THREE.Vector3().setFromMatrixPosition(c.matrixWorld);
+      const d = new THREE.Vector3(0,0,-1).applyMatrix4(tmpM);
+      c.userData.target = castFrom(o, d); targets.push(c.userData.target);
+      const dist = c.userData.target ? raycaster.ray.origin.distanceTo(c.userData.target.point || o.clone().add(d.clone().multiplyScalar(1.5))) : 5;
+      c.userData.line.scale.z = Math.min(dist, 8);
+    }
+    // 엄지스틱 좌우로 30도 돌기 (선택 기능)
+    const s = renderer.xr.getSession(); turnCool -= dt;
+    if (s) for (const src of s.inputSources){ const ax = src.gamepad?.axes; if (!ax || ax.length < 4) continue;
+      if (Math.abs(ax[2]) > 0.7 && turnCool <= 0){ const a = -Math.sign(ax[2])*Math.PI/6;
+        camera.getWorldPosition(camWorld); rig.position.sub(camWorld); rig.position.applyAxisAngle(up, a); rig.position.add(camWorld); rig.rotation.y += a; turnCool = 0.4; } }
+  } else {
+    raycaster.setFromCamera(mouse, camera);
+    mouseTarget = castFrom(raycaster.ray.origin.clone(), raycaster.ray.direction.clone()); targets.push(mouseTarget);
+  }
+  applyHover(targets);
+  renderer.render(scene, camera);
+});
+
+// 글꼴이 준비되면 글자 다시 그리기
+goHome(); intro();
+document.fonts.load(`800 40px "Noto Sans KR"`).then(() => document.fonts.load(`500 40px "Noto Sans KR"`)).then(() => redrawers.forEach(f => f())).catch(()=>{});
+window.__gb = {get state(){return state;}, startTide, endTide, startExplore, startQuiz, finish, creatures, findCreature, startRising};
+}
+</script>
+</body>
+</html>
