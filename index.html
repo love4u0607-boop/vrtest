@@ -271,6 +271,98 @@ function setButtons(list){
     b.mesh.position.set((i-(n-1)/2)*gap, -PH/2-0.1, 0.002); });
 }
 
+// 생물 그림 (카드용, 직접 그린 일러스트)
+function lineTo2(c, pts){ c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i=1;i<pts.length;i++) c.lineTo(pts[i][0], pts[i][1]); c.stroke(); }
+const DRAW = {
+  crab(c){
+    c.lineCap='round'; c.lineJoin='round';
+    // 다리 8개
+    for (const sd of [-1,1]) for (let i=0;i<4;i++){
+      const y0 = -20 + i*26, a = -0.5 + i*0.35;
+      const kx = sd*(95+i*6), ky = y0 - 35 + i*14, tx = sd*(150+i*4), ty = y0 + 30 + i*12;
+      c.strokeStyle='#4a4235'; c.lineWidth=15; lineTo2(c, [[sd*55,y0],[kx,ky],[tx,ty]]);
+      c.strokeStyle='#8f8268'; c.lineWidth=7; lineTo2(c, [[kx,ky],[tx,ty]]);
+    }
+    // 집게
+    for (const sd of [-1,1]){
+      c.strokeStyle='#4a4235'; c.lineWidth=16; lineTo2(c, [[sd*35,45],[sd*55,85]]);
+      c.fillStyle='#b9b4c9'; c.beginPath(); c.ellipse(sd*62, 105, 28, 40, sd*0.4, 0, Math.PI*2); c.fill();
+      c.fillStyle='#d8d4e3'; c.beginPath(); c.moveTo(sd*55,130); c.lineTo(sd*45,168); c.lineTo(sd*70,135); c.fill();
+      c.beginPath(); c.moveTo(sd*72,128); c.lineTo(sd*82,165); c.lineTo(sd*85,125); c.fill();
+    }
+    // 등딱지
+    const g = c.createRadialGradient(-15,-25,10,0,0,95); g.addColorStop(0,'#5d584a'); g.addColorStop(1,'#2e2b22');
+    c.fillStyle=g; c.beginPath(); c.moveTo(-80,-45); c.quadraticCurveTo(0,-75,80,-45); c.quadraticCurveTo(95,10,60,45); c.quadraticCurveTo(0,65,-60,45); c.quadraticCurveTo(-95,10,-80,-45); c.fill();
+    c.strokeStyle='#c8742f'; c.lineWidth=4; c.beginPath(); c.moveTo(-70,30); c.quadraticCurveTo(0,52,70,30); c.stroke();
+    c.strokeStyle='rgba(0,0,0,.35)'; c.lineWidth=3; c.beginPath(); c.moveTo(-30,-30); c.quadraticCurveTo(0,0,30,-30); c.stroke();
+    // 눈
+    for (const sd of [-1,1]){ c.strokeStyle='#2e2b22'; c.lineWidth=7; lineTo2(c, [[sd*18,-55],[sd*24,-78]]); c.fillStyle='#111'; c.beginPath(); c.arc(sd*24,-82,8,0,7); c.fill(); }
+  },
+  clam(c){
+    const shell = (x,y,r,rot,base) => {
+      c.save(); c.translate(x,y); c.rotate(rot);
+      const P = new Path2D(); P.moveTo(0,-r*0.75); P.bezierCurveTo(r*0.9,-r*0.6, r*1.05,r*0.55, 0,r*0.7); P.bezierCurveTo(-r*1.05,r*0.55,-r*0.9,-r*0.6,0,-r*0.75); P.closePath();
+      c.fillStyle=base; c.fill(P); c.save(); c.clip(P);
+      for (let i=1;i<9;i++){ c.strokeStyle= i%2 ? 'rgba(70,50,35,.45)' : 'rgba(230,215,190,.5)'; c.lineWidth=5; c.beginPath(); c.ellipse(0,-r*0.75, r*0.13*i, r*0.17*i, 0, 0, Math.PI); c.stroke(); }
+      for (let i=-4;i<=4;i++){ c.strokeStyle='rgba(60,45,30,.25)'; c.lineWidth=2; lineTo2(c, [[0,-r*0.75],[i*r*0.25, r*0.8]]); }
+      c.restore(); c.strokeStyle='rgba(50,35,25,.6)'; c.lineWidth=3; c.stroke(P); c.restore();
+    };
+    shell(-70,-40,85,-0.4,'#9a7e63'); shell(75,-30,80,0.5,'#a8906f'); shell(0,60,95,0.05,'#8c7257');
+  },
+  ssok(c){
+    c.fillStyle='#3a342c'; c.beginPath(); c.arc(0,0,210,0,7); c.fill();
+    for (let i=0;i<180;i++){ c.fillStyle= i%3 ? 'rgba(200,190,170,.35)' : 'rgba(120,110,95,.5)'; c.beginPath(); c.arc(Math.cos(i*2.4)*190*((i*37%100)/100), Math.sin(i*2.4)*190*((i*53%100)/100), 2+(i%3), 0, 7); c.fill(); }
+    c.save(); c.rotate(-0.25);
+    // 꼬리 부채
+    c.fillStyle='#c9845a'; c.beginPath(); c.moveTo(-150,0); c.lineTo(-195,-35); c.lineTo(-200,0); c.lineTo(-195,35); c.closePath(); c.fill();
+    // 배 마디
+    for (let i=0;i<5;i++){ c.fillStyle= i%2 ? '#c27a4e' : '#b46b42'; c.beginPath(); c.ellipse(-130+i*30, 0, 22, 34-i, 0, 0, 7); c.fill(); c.strokeStyle='rgba(80,40,20,.4)'; c.lineWidth=2; c.stroke(); }
+    // 머리가슴
+    const g = c.createLinearGradient(20,-40,20,40); g.addColorStop(0,'#d49a6c'); g.addColorStop(1,'#b0663f');
+    c.fillStyle=g; c.beginPath(); c.ellipse(40,0,60,38,0,0,7); c.fill();
+    // 다리와 집게
+    c.strokeStyle='#e2c3a0'; c.lineWidth=6; c.lineCap='round';
+    for (let i=0;i<4;i++) for (const sd of [-1,1]) lineTo2(c, [[10+i*16, sd*25],[20+i*18, sd*55],[10+i*20, sd*70]]);
+    for (const sd of [-1,1]){ c.lineWidth=10; lineTo2(c, [[90,sd*15],[125,sd*35]]);
+      c.fillStyle='#e8cfae'; c.beginPath(); c.ellipse(150,sd*42,30,16,sd*0.3,0,7); c.fill();
+      c.fillStyle='#f1dfc4'; c.beginPath(); c.moveTo(170,sd*38); c.lineTo(200,sd*30); c.lineTo(175,sd*50); c.fill(); }
+    c.strokeStyle='#d8b08a'; c.lineWidth=3; lineTo2(c, [[98,-8],[170,-70],[200,-110]]); lineTo2(c, [[98,8],[175,-40],[205,-60]]);
+    c.fillStyle='#222'; for (const sd of [-1,1]){ c.beginPath(); c.arc(98, sd*10, 5, 0, 7); c.fill(); }
+    c.restore();
+  },
+  oyster(c){
+    // 닫힌 굴 (거친 껍데기)
+    c.save(); c.translate(-75,0); c.rotate(-0.15);
+    c.fillStyle='#5f5d4e'; c.beginPath(); c.moveTo(0,-140);
+    for (let i=0;i<=24;i++){ const a = -Math.PI/2 + i/24*Math.PI*2; const rx = 70 + (i%3)*6, ry = 140 + (i%2)*8; c.lineTo(Math.cos(a)*rx*(a>0&&a<Math.PI?1:0.85), Math.sin(a)*ry); }
+    c.fill();
+    for (let i=0;i<7;i++){ c.strokeStyle= i%2 ? 'rgba(200,195,170,.45)' : 'rgba(40,38,30,.5)'; c.lineWidth=6; c.beginPath(); c.ellipse(0, 40-i*14, 62-i*7, 95-i*14, 0, 0, Math.PI*2); c.stroke(); }
+    c.restore();
+    // 열린 굴 (안쪽)
+    c.save(); c.translate(85,5); c.rotate(0.12);
+    c.fillStyle='#7a776a'; c.beginPath(); c.ellipse(0,0,72,138,0,0,7); c.fill();
+    c.fillStyle='#f4f3ee'; c.beginPath(); c.ellipse(0,0,62,126,0,0,7); c.fill();
+    const g = c.createRadialGradient(-5,10,5,0,10,60); g.addColorStop(0,'#c9c7c0'); g.addColorStop(0.6,'#b0ada6'); g.addColorStop(1,'#e8e6df');
+    c.fillStyle=g; c.beginPath(); c.ellipse(-4,12,44,85,0.05,0,7); c.fill();
+    c.strokeStyle='#6d6a62'; c.lineWidth=3; c.beginPath(); c.ellipse(-4,12,44,85,0.05,0,7); c.stroke();
+    c.fillStyle='#6f6a78'; c.beginPath(); c.ellipse(5,-5,14,20,0,0,7); c.fill();
+    c.restore();
+  },
+  octo(c){
+    c.lineCap='round';
+    for (let i=0;i<8;i++){
+      const a = Math.PI*0.15 + i/7*Math.PI*0.7, sd = Math.cos(a);
+      c.strokeStyle='#a9776b'; c.lineWidth=16 - i%2*2; c.beginPath(); c.moveTo(sd*30, 20);
+      c.bezierCurveTo(sd*80, 70, sd*150*Math.sin(i), 110, sd*170, 150 + (i%3)*15); c.stroke();
+      c.fillStyle='#e9d2c8'; for (let k=1;k<6;k++){ const t=k/6; c.beginPath(); c.arc(sd*30 + (sd*170-sd*30)*t, 20 + (150-20)*t + Math.sin(t*3)*10, 3, 0, 7); c.fill(); }
+    }
+    const g = c.createRadialGradient(-20,-80,10,0,-50,110); g.addColorStop(0,'#c98f84'); g.addColorStop(1,'#8d5a52');
+    c.fillStyle=g; c.beginPath(); c.ellipse(0,-55,62,95,0,0,7); c.fill();
+    c.fillStyle='#8d5a52'; c.beginPath(); c.ellipse(0,25,52,30,0,0,7); c.fill();
+    for (const sd of [-1,1]){ c.fillStyle='#f3e6c4'; c.beginPath(); c.ellipse(sd*28,15,13,10,0,0,7); c.fill(); c.fillStyle='#222'; c.fillRect(sd*28-7,13,14,4); }
+  },
+};
+
 // 발견 카드 (크게)
 const CW = 1.2, CH = 0.74;
 const cc = document.createElement('canvas'); cc.width=1200; cc.height=740;
@@ -286,6 +378,7 @@ function drawCard(){
   c.fillStyle='#fff'; c.font=`800 54px ${FONT}`; c.textBaseline='middle'; c.fillText(`${d.n}번째 발견!`, 48, 58);
   const gr = c.createRadialGradient(290,410,20,290,410,240); gr.addColorStop(0,'#e9f6ff'); gr.addColorStop(1,'#b9dcef');
   c.fillStyle=gr; c.beginPath(); c.arc(290,410,235,0,Math.PI*2); c.fill();
+  c.save(); c.beginPath(); c.arc(290,410,232,0,Math.PI*2); c.clip(); c.translate(290,410); c.scale(1.05,1.05); try { DRAW[d.kind](c); } catch(e){} c.restore();
   c.fillStyle='#0f5f8c'; c.font=`800 84px ${FONT}`; c.textBaseline='top'; c.fillText(d.name, 580, 150);
   c.fillStyle='#1d2b36'; c.font=`500 38px ${FONT}`;
   let y = 262; for (const ln of wrap(c, d.text, 570)){ c.fillText(ln, 580, y); y += 52; }
@@ -307,7 +400,7 @@ function layoutHud(){
 
 // ---------- 갯벌 생물 ----------
 const INFO = {
-  crab: ['칠게', '갯벌 구멍에 사는 게예요. 옆으로 걷고, 썰물 때 밖으로 나와 갯벌 흙 속 먹이를 먹어요.', '눈자루가 길쭉해서 갯벌 위를 멀리 살펴요. 위험하면 재빨리 구멍으로 숨어요.'],
+  crab: ['갯벌 게', '갯벌 구멍에 사는 게예요. 옆으로 걷고, 썰물 때 밖으로 나와 갯벌 흙 속 먹이를 먹어요.', '갯벌에는 칠게, 방게처럼 여러 종류의 게가 살아요. 위험하면 재빨리 구멍으로 숨어요.'],
   clam: ['바지락', '갯벌 흙 속에 숨어 살아요. 바닷물을 빨아들여 그 속의 먹이를 걸러 먹어요.', '남해 문항마을 갯벌 체험에서 가장 많이 캐는 조개예요.'],
   ssok: ['쏙', '갯벌에 깊은 구멍을 파고 사는 새우 닮은 동물이에요.', '남해 문항마을에서는 구멍에 붓을 넣어 쏙을 잡아요. 쏙이 붓을 밀어내려고 올라오거든요.'],
   oyster: ['굴', '바위에 단단히 붙어 살아요. 밀물 때 바닷물이 들어오면 껍데기를 열고 먹이를 먹어요.', '한 번 바위에 붙으면 평생 그 자리에서 살아요.'],
@@ -445,15 +538,7 @@ function findCreature(c){
   if (c.kind==='clam'){ c.look.position.y = 0.08; }
   const [name, text, fact] = INFO[c.kind];
   sfx('find');
-  cardData = {name, text, fact, n: foundN}; drawCard();
-  const make = {crab:makeCrab, clam:makeClam, ssok:makeSsok, oyster:makeOyster, octo:makeOcto}[c.kind];
-  cardModel = make();
-  const box = new THREE.Box3().setFromObject(cardModel), size = box.getSize(new THREE.Vector3());
-  const k = 0.3/Math.max(size.x, size.y, size.z); cardModel.scale.multiplyScalar(k);
-  const mid = box.getCenter(new THREE.Vector3()).multiplyScalar(k);
-  const holder = new THREE.Group(); cardModel.position.sub(mid); holder.add(cardModel);
-  holder.position.set(-CW/2 + 290/1200*CW, CH/2 - 410/740*CH, 0.14); holder.rotation.x = 0.35;
-  holder.traverse(o => { o.renderOrder = 12; }); hud.add(holder); cardModel = holder;
+  cardData = {name, text, fact, n: foundN, kind: c.kind}; drawCard();
   cardOpen = true; hudMode = 'card'; layoutHud();
   const last = foundN === KINDS.length;
   setButtons([{label: last ? '확인! 다 찾았어요' : '확인! 계속 찾기', color:'#1f8a4c', onClick: closeCard}]);
