@@ -271,20 +271,47 @@ function setButtons(list){
     b.mesh.position.set((i-(n-1)/2)*gap, -PH/2-0.1, 0.002); });
 }
 
+// 발견 카드 (크게)
+const CW = 1.2, CH = 0.74;
+const cc = document.createElement('canvas'); cc.width=1200; cc.height=740;
+const cctx = cc.getContext('2d');
+const ctex = new THREE.CanvasTexture(cc); ctex.colorSpace = THREE.SRGBColorSpace;
+const card = new THREE.Mesh(new THREE.PlaneGeometry(CW, CH), new THREE.MeshBasicMaterial({map:ctex, transparent:true, depthWrite:false, fog:false}));
+card.renderOrder = 10; card.visible = false; hud.add(card);
+let cardData = null, cardModel = null, cardOpen = false;
+function drawCard(){
+  if (!cardData) return; const c = cctx, d = cardData; c.clearRect(0,0,1200,740);
+  c.fillStyle='rgba(255,255,255,.97)'; c.beginPath(); c.roundRect(4,4,1192,732,44); c.fill();
+  c.fillStyle='#1f8a4c'; c.beginPath(); c.roundRect(4,4,1192,104,[44,44,0,0]); c.fill();
+  c.fillStyle='#fff'; c.font=`800 54px ${FONT}`; c.textBaseline='middle'; c.fillText(`${d.n}번째 발견!`, 48, 58);
+  const gr = c.createRadialGradient(290,410,20,290,410,240); gr.addColorStop(0,'#e9f6ff'); gr.addColorStop(1,'#b9dcef');
+  c.fillStyle=gr; c.beginPath(); c.arc(290,410,235,0,Math.PI*2); c.fill();
+  c.fillStyle='#0f5f8c'; c.font=`800 84px ${FONT}`; c.textBaseline='top'; c.fillText(d.name, 580, 150);
+  c.fillStyle='#1d2b36'; c.font=`500 38px ${FONT}`;
+  let y = 262; for (const ln of wrap(c, d.text, 570)){ c.fillText(ln, 580, y); y += 52; }
+  y += 18; c.fillStyle='#b4562a'; c.font=`800 36px ${FONT}`; c.fillText('알고 있나요?', 580, y); y += 52;
+  c.fillStyle='#1d2b36'; c.font=`500 36px ${FONT}`; for (const ln of wrap(c, d.fact, 570)){ if (y < 690) c.fillText(ln, 580, y); y += 48; }
+  c.fillStyle='#1f8a4c'; c.font=`800 32px ${FONT}`; c.fillText(`찾은 생물 ${d.n}/${KINDS.length}`, 48, 672);
+  ctex.needsUpdate = true;
+}
+redrawers.push(drawCard);
+
 let hudMode = 'center';
 function layoutHud(){
+  card.visible = hudMode === 'card'; panel.visible = hudMode !== 'card';
   if (hudMode === 'center'){ panel.position.set(0, 0, 0); panel.scale.setScalar(1); }
   else { panel.position.set(0, 0.42, 0); panel.scale.setScalar(0.8); }
-  buttons.forEach(b => { b.mesh.position.y = hudMode==='center' ? -PH/2-0.1 : 0.42-PH*0.31-0.08; b.mesh.scale.setScalar(hudMode==='center'?1:0.75); });
+  const by = hudMode==='center' ? -PH/2-0.1 : hudMode==='card' ? -CH/2-0.09 : 0.42-PH*0.31-0.08;
+  buttons.forEach(b => { b.mesh.position.y = by; b.mesh.scale.setScalar(hudMode==='top'?0.75:1); });
 }
 
 // ---------- 갯벌 생물 ----------
 const INFO = {
-  crab: ['칠게', '갯벌 구멍에 사는 게예요. 옆으로 걷고, 썰물 때 밖으로 나와 갯벌 흙 속 먹이를 먹어요.'],
-  clam: ['바지락', '갯벌 흙 속에 숨어 살아요. 바닷물을 빨아들여 그 속의 먹이를 걸러 먹어요. 남해 갯벌의 대표 조개예요.'],
-  ssok: ['쏙', '갯벌에 깊은 구멍을 파고 사는 새우 닮은 동물이에요. 남해 문항마을은 붓으로 쏙을 잡는 체험으로 유명해요.'],
-  oyster: ['굴', '바위에 단단히 붙어 살아요. 밀물 때 바닷물이 들어오면 껍데기를 열고 먹이를 먹어요.'],
-  octo: ['낙지', '갯벌 구멍 속에 숨어 사는 연체동물이에요. 다리가 8개 있어요.'],
+  crab: ['칠게', '갯벌 구멍에 사는 게예요. 옆으로 걷고, 썰물 때 밖으로 나와 갯벌 흙 속 먹이를 먹어요.', '눈자루가 길쭉해서 갯벌 위를 멀리 살펴요. 위험하면 재빨리 구멍으로 숨어요.'],
+  clam: ['바지락', '갯벌 흙 속에 숨어 살아요. 바닷물을 빨아들여 그 속의 먹이를 걸러 먹어요.', '남해 문항마을 갯벌 체험에서 가장 많이 캐는 조개예요.'],
+  ssok: ['쏙', '갯벌에 깊은 구멍을 파고 사는 새우 닮은 동물이에요.', '남해 문항마을에서는 구멍에 붓을 넣어 쏙을 잡아요. 쏙이 붓을 밀어내려고 올라오거든요.'],
+  oyster: ['굴', '바위에 단단히 붙어 살아요. 밀물 때 바닷물이 들어오면 껍데기를 열고 먹이를 먹어요.', '한 번 바위에 붙으면 평생 그 자리에서 살아요.'],
+  octo: ['낙지', '갯벌 구멍 속에 숨어 사는 연체동물이에요. 다리가 8개 있어요.', '다리의 빨판으로 먹이를 잡고, 위험하면 갯벌 깊이 숨어요.'],
 };
 const M = (c, r=0.6) => new THREE.MeshStandardMaterial({color:c, roughness:r});
 function makeCrab(){
@@ -402,13 +429,13 @@ function endTide(){
   setButtons([{label:'갯벌로 나가기', onClick: startExplore}]);
 }
 function startExplore(){
-  state='explore'; level = LOW; exploreT = 0; rising = false; riseT = 0; foundN = 0;
+  state='explore'; level = LOW; exploreT = 0; cardOpen = false; rising = false; riseT = 0; foundN = 0;
   spawnCreatures(); hudMode='top'; layoutHud(); setButtons([]); updateExplorePanel();
 }
 function updateExplorePanel(){
   if (rising) { setPanel('밀물이 들어와요!', ['초록 깃발이 있는 육지로 빨리 돌아가요!', '육지 쪽 땅을 가리키고 방아쇠를 당기면 이동해요.'], `찾은 생물 ${foundN}/${KINDS.length}`, '#b4562a'); return; }
   const left = Math.max(0, EXPLORE_SEC-exploreT), mm = Math.floor(left/60), ss = String(Math.floor(left%60)).padStart(2,'0');
-  const lines = noticeT>0 ? [notice] : ['반짝이는 동그라미를 찾아 가리키고 방아쇠를 당겨요.', '바닥을 가리키고 당기거나, 왼쪽 스틱으로 걸어서 움직여요.'];
+  const lines = ['반짝이는 동그라미를 찾아 가리키고 방아쇠를 당겨요.', '바닥을 가리키고 당기거나, 왼쪽 스틱으로 걸어서 움직여요.'];
   setPanel('② 썰물! 갯벌 생물 찾기', lines, `찾은 생물 ${foundN}/${KINDS.length}   ·   밀물까지 ${mm}:${ss}`);
 }
 function findCreature(c){
@@ -416,11 +443,27 @@ function findCreature(c){
   c.found = true; foundN++; c.glint.visible = false; c.star.visible = false; c.hit.visible = false;
   if (c.kind==='ssok'){ const s = makeSsok(); s.position.y = -0.3; c.group.add(s); c.extra = s; }
   if (c.kind==='clam'){ c.look.position.y = 0.08; }
-  const [name, text] = INFO[c.kind];
-  notice = `${name} 발견! ${text}`; noticeT = 7; updateExplorePanel();
-  if (foundN === KINDS.length) startRising();
+  const [name, text, fact] = INFO[c.kind];
+  sfx('find');
+  cardData = {name, text, fact, n: foundN}; drawCard();
+  const make = {crab:makeCrab, clam:makeClam, ssok:makeSsok, oyster:makeOyster, octo:makeOcto}[c.kind];
+  cardModel = make();
+  const box = new THREE.Box3().setFromObject(cardModel), size = box.getSize(new THREE.Vector3());
+  const k = 0.3/Math.max(size.x, size.y, size.z); cardModel.scale.multiplyScalar(k);
+  const mid = box.getCenter(new THREE.Vector3()).multiplyScalar(k);
+  const holder = new THREE.Group(); cardModel.position.sub(mid); holder.add(cardModel);
+  holder.position.set(-CW/2 + 290/1200*CW, CH/2 - 410/740*CH, 0.14); holder.rotation.x = 0.35;
+  holder.traverse(o => { o.renderOrder = 12; }); hud.add(holder); cardModel = holder;
+  cardOpen = true; hudMode = 'card'; layoutHud();
+  const last = foundN === KINDS.length;
+  setButtons([{label: last ? '확인! 다 찾았어요' : '확인! 계속 찾기', color:'#1f8a4c', onClick: closeCard}]);
 }
-function startRising(){ if (rising) return; rising = true; riseT = 0; noticeT = 0; updateExplorePanel(); }
+function closeCard(){
+  if (cardModel){ hud.remove(cardModel); cardModel = null; }
+  cardOpen = false; hudMode = 'top'; layoutHud(); setButtons([]);
+  if (foundN === KINDS.length) startRising(); else updateExplorePanel();
+}
+function startRising(){ if (rising) return; if (cardOpen) closeCard(); rising = true; riseT = 0; noticeT = 0; sfx('alarm'); updateExplorePanel(); }
 function startQuiz(){ state='quiz'; quizI = 0; score = 0; hudMode='center'; layoutHud(); showQuestion(); }
 const QUIZ = [
   ['바닷물이 들어와 바다의 높이가 높아지는 것은?', ['밀물','썰물'], 0, '바닷물이 밀려 들어오는 것이 밀물, 빠져나가는 것이 썰물이에요.'],
@@ -435,15 +478,61 @@ function showQuestion(){
   setButtons(q[1].map((t,i) => ({label:t, onClick(){ answer(i); }})));
 }
 function answer(i){
-  const q = QUIZ[quizI], ok = i===q[2]; if (ok) score++;
+  const q = QUIZ[quizI], ok = i===q[2]; if (ok) score++; sfx(ok ? 'correct' : 'wrong');
   setPanel(ok ? '정답이에요! 🎉'.replace(' 🎉','') : '아쉬워요!', [ok ? q[3] : `정답은 "${q[1][q[2]]}"예요. ${q[3]}`], `맞힌 문제 ${score}개`, ok?'#1f8a4c':'#b4562a');
   setButtons([{label: quizI<QUIZ.length-1 ? '다음 문제' : '결과 보기', onClick(){ quizI++; quizI<QUIZ.length ? showQuestion() : finish(); }}]);
 }
 function finish(){
-  state='end';
+  state='end'; sfx('fanfare');
   setPanel('체험 끝! 잘했어요', [`찾은 갯벌 생물: ${foundN}/${KINDS.length}`, `퀴즈: ${score}/${QUIZ.length}`, '헤드셋을 벗고 다음 친구에게 넘겨 주세요.'], '남해 갯벌 VR');
   setButtons([{label:'다음 친구 시작', color:'#1f8a4c', onClick(){ goHome(); intro(); }}]);
 }
+
+// ---------- 효과음 (브라우저에서 직접 만든 소리) ----------
+let AC = null, master = null, waveGain = null;
+function audio(){
+  if (!AC){ try {
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    master = AC.createGain(); master.gain.value = 0.7; master.connect(AC.destination);
+    // 파도 소리: 잡음을 부드럽게 걸러서 천천히 커졌다 작아지게
+    const len = AC.sampleRate*4, buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+    let last = 0; for (let i=0;i<len;i++){ last = (last + 0.02*(Math.random()*2-1))/1.02; d[i] = last*3.5; }
+    const src = AC.createBufferSource(); src.buffer = buf; src.loop = true;
+    const lp = AC.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value = 700;
+    waveGain = AC.createGain(); waveGain.gain.value = 0.05;
+    const lfo = AC.createOscillator(), lfoG = AC.createGain(); lfo.frequency.value = 0.13; lfoG.gain.value = 0.035;
+    lfo.connect(lfoG).connect(waveGain.gain); lfo.start();
+    src.connect(lp).connect(waveGain).connect(master); src.start();
+  } catch(e){ AC = null; } }
+  if (AC && AC.state === 'suspended') AC.resume().catch(()=>{});
+  return AC;
+}
+function tone(f, start, dur, type='triangle', vol=0.2, slide=null){
+  const t = AC.currentTime + start, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t+dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t+0.02); g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+  o.connect(g).connect(master); o.start(t); o.stop(t+dur+0.05);
+}
+function whoosh(){
+  const len = Math.floor(AC.sampleRate*0.4), buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+  for (let i=0;i<len;i++) d[i] = (Math.random()*2-1)*Math.sin(Math.PI*i/len);
+  const src = AC.createBufferSource(); src.buffer = buf;
+  const bp = AC.createBiquadFilter(); bp.type='bandpass'; bp.Q.value = 1.2;
+  bp.frequency.setValueAtTime(400, AC.currentTime); bp.frequency.exponentialRampToValueAtTime(1800, AC.currentTime+0.35);
+  const g = AC.createGain(); g.gain.value = 0.35; src.connect(bp).connect(g).connect(master); src.start();
+}
+const SFX = {
+  click(){ tone(700, 0, 0.09, 'triangle', 0.18); },
+  find(){ [523,659,784,1047].forEach((f,i) => tone(f, i*0.09, 0.28, 'triangle', 0.22)); },
+  correct(){ tone(784, 0, 0.16, 'triangle', 0.25); tone(1047, 0.13, 0.35, 'triangle', 0.25); },
+  wrong(){ tone(260, 0, 0.4, 'sawtooth', 0.09, 170); },
+  move(){ whoosh(); },
+  chime(){ tone(988, 0, 0.7, 'sine', 0.16); tone(1319, 0.06, 0.7, 'sine', 0.09); },
+  alarm(){ for (let i=0;i<3;i++){ tone(880, i*0.34, 0.16, 'square', 0.07); tone(660, i*0.34+0.17, 0.16, 'square', 0.07); } },
+  fanfare(){ [523,659,784,1047,784,1047].forEach((f,i) => tone(f, i*0.13, 0.32, 'triangle', 0.2)); },
+};
+function sfx(name){ if (audio()) try { SFX[name](); } catch(e){} }
+renderer.domElement.addEventListener('pointerdown', () => audio());
 
 // ---------- 이동 ----------
 const camWorld = new THREE.Vector3();
@@ -459,7 +548,7 @@ const raycaster = new THREE.Raycaster();
 const tmpM = new THREE.Matrix4();
 function interactives(){
   const list = buttons.filter(b => b.mesh.visible).map(b => b.mesh);
-  if (state==='explore' && !rising) creatures.forEach(c => { if (!c.found) list.push(c.hit); });
+  if (state==='explore' && !rising && !cardOpen) creatures.forEach(c => { if (!c.found) list.push(c.hit); });
   return list;
 }
 function castFrom(origin, dir){
@@ -474,9 +563,9 @@ function doSelect(target){
   if (!target) return;
   if (target.type==='obj'){
     const r = target.ref;
-    if (r.kind==='button'){ r.action && r.action(); }
+    if (r.kind==='button'){ sfx('click'); r.action && r.action(); }
     else findCreature(r);
-  } else if (target.type==='ground' && target.ok){ teleportTo(target.point); }
+  } else if (target.type==='ground' && target.ok){ sfx('move'); teleportTo(target.point); }
 }
 let hovered = new Set();
 function applyHover(targets){
@@ -523,6 +612,7 @@ if (navigator.xr){
   }).catch(e => { msg.textContent = 'VR 확인 중 오류: ' + e.message; });
 } else msg.textContent = '이 브라우저는 WebXR을 지원하지 않아요. 퀘스트 브라우저에서 열어 주세요.';
 vrBtn.addEventListener('click', async () => {
+  audio();
   try {
     const s = await navigator.xr.requestSession('immersive-vr', {optionalFeatures:['local-floor','hand-tracking']});
     await renderer.xr.setSession(s);
@@ -568,27 +658,28 @@ renderer.setAnimationLoop(() => {
     if (dir !== lastDir && dir !== 0){
       if (dir > 0){ lowCount++; notice = '간조! 바닷물이 가장 많이 빠졌어요. 갯벌이 넓게 드러났어요.'; }
       else { highCount++; notice = '만조! 바닷물이 가장 높이 올라왔어요. 갯벌이 물에 잠겼어요.'; }
-      noticeT = 5; lastDir = dir;
+      noticeT = 5; lastDir = dir; sfx('chime');
     }
     if ((panelTick += dt) > 0.25){ panelTick = 0; updateTidePanel(); }
     if (simT >= 6 + PERIOD*2 + 0.2){ level = tideAt(simT); endTide(); }
   }
   else if (state==='tideDone'){ /* 그대로 */ }
   else if (state==='explore'){
-    if (!rising){ exploreT += dt; level = LOW; if (exploreT >= EXPLORE_SEC) startRising(); }
+    if (!rising){ if (!cardOpen) exploreT += dt; level = LOW; if (exploreT >= EXPLORE_SEC) startRising(); }
     else {
       riseT += dt; level = LOW + (HIGH-LOW)*Math.min(1, riseT/RISE_SEC);
       camera.getWorldPosition(camWorld);
-      if (camWorld.z > 5.5){ state='safe'; setPanel('무사히 돌아왔어요!', ['물때를 잘 지켜서 안전하게 나왔어요.', '갯벌에서는 물이 들어오기 전에 꼭 육지로 나와야 해요.'], '', '#1f8a4c');
+      if (camWorld.z > 5.5){ state='safe'; sfx('correct'); setPanel('무사히 돌아왔어요!', ['물때를 잘 지켜서 안전하게 나왔어요.', '갯벌에서는 물이 들어오기 전에 꼭 육지로 나와야 해요.'], '', '#1f8a4c');
         hudMode='center'; layoutHud(); setButtons([{label:'퀴즈 풀기', onClick: startQuiz}]); }
-      else if (level > groundH(camWorld.x, camWorld.z) + 0.3){ goHome(); state='safe';
+      else if (level > groundH(camWorld.x, camWorld.z) + 0.3){ goHome(); state='safe'; sfx('wrong');
         setPanel('앗, 물에 잠길 뻔했어요!', ['밀물은 생각보다 빨리 들어와요.', '진짜 갯벌에서는 물때를 확인하고 일찍 나와야 해요.'], '', '#b4562a');
         hudMode='center'; layoutHud(); setButtons([{label:'퀴즈 풀기', onClick: startQuiz}]); }
     }
-    if ((panelTick += dt) > 0.5){ panelTick = 0; updateExplorePanel(); }
+    if ((panelTick += dt) > 0.5 && !cardOpen){ panelTick = 0; updateExplorePanel(); }
   }
   else if (state==='quiz' || state==='end' || state==='safe'){ level += (HIGH - level)*dt*0.3; }
   water.position.y = level + 0.015*Math.sin(t*1.3);
+  if (waveGain) waveGain.gain.setTargetAtTime(0.03 + 0.06*(level-LOW)/(HIGH-LOW), AC.currentTime, 0.5);
 
   // 생물 움직임
   for (const c of creatures){
@@ -599,13 +690,15 @@ renderer.setAnimationLoop(() => {
     c.group.visible = level < c.group.position.y + 0.05 || c.found;
   }
 
+  if (cardModel) cardModel.rotation.y += dt*0.8;
+
   // 안내판이 시선을 따라오게
   camera.getWorldPosition(camWorld);
   const local = rig.worldToLocal(camWorld.clone());
   camera.getWorldDirection(fwd); const yaw = Math.atan2(-fwd.x, -fwd.z) - rig.rotation.y;
   let dy = Math.atan2(Math.sin(yaw-hudYaw), Math.cos(yaw-hudYaw));
   if (Math.abs(dy) > 0.6) hudYaw += dy*Math.min(1, dt*3);
-  hud.position.set(local.x, local.y - (hudMode==='center'?0.3:0.35), local.z);
+  hud.position.set(local.x, local.y - (hudMode==='center'?0.3: hudMode==='card'?0.12:0.35), local.z);
   hud.rotation.set(0, hudYaw, 0);
   hud.translateZ(-1.3); hud.rotateX(-0.2);
 
@@ -639,7 +732,7 @@ renderer.setAnimationLoop(() => {
 // 글꼴이 준비되면 글자 다시 그리기
 goHome(); intro();
 document.fonts.load(`800 40px "Noto Sans KR"`).then(() => document.fonts.load(`500 40px "Noto Sans KR"`)).then(() => redrawers.forEach(f => f())).catch(()=>{});
-window.__gb = {get state(){return state;}, startTide, endTide, startExplore, startQuiz, finish, creatures, findCreature, startRising};
+window.__gb = {get state(){return state;}, closeCard, startTide, endTide, startExplore, startQuiz, finish, creatures, findCreature, startRising};
 }
 </script>
 </body>
