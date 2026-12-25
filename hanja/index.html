@@ -6610,7 +6610,8 @@ function setVH() {
   const h = Math.round(vv ? vv.height : innerHeight), w = Math.round(vv ? vv.width : innerWidth);
   const de = document.documentElement;
   de.style.setProperty('--vh', h + 'px'); de.style.setProperty('--vw', w + 'px');
-  const land = w > h * 1.15;
+  // sideways: clearly wider than tall, or a tablet-sized window that is at least square
+  const land = w > h * 1.15 || (w >= 900 && w >= h * 0.98);
   document.body.classList.toggle('land', land);
   document.body.classList.toggle('port', !land);
   document.body.classList.toggle('short', land ? h < 430 : h < 660);
