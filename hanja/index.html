@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="only light">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>건후 한자왕 되기</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest">
@@ -692,7 +692,7 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{background-attachment:scroll}
 [hidden]{display:none!important}
 :root{--px:16px}
-#app{height:var(--vh,100vh);min-height:0;max-width:none;overflow:hidden;box-sizing:border-box;padding:0 var(--px) max(6px,env(safe-area-inset-bottom))}
+#app{height:var(--vh,100vh);min-height:0;max-width:none;overflow:hidden;box-sizing:border-box;padding:env(safe-area-inset-top) max(var(--px),env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(var(--px),env(safe-area-inset-left))}
 .land{--px:max(16px,env(safe-area-inset-left),env(safe-area-inset-right))}
 .screen{height:100%;min-height:0;width:100%;max-width:760px;margin:0 auto;overflow:hidden}
 .land .screen{max-width:1180px}
@@ -914,7 +914,7 @@ body{background-attachment:scroll}
 .land .gend{display:grid;grid-template-columns:1fr 1.2fr;grid-template-rows:repeat(5,auto);align-content:center;column-gap:16px}
 .land .gend .gend-kid{grid-column:1;grid-row:1 / 6;max-height:calc(var(--vh,360px) - 90px)}
 /* derby play, sideways */
-.gplay{height:var(--vh,100vh);margin:0 calc(-1 * var(--px)) calc(-1 * max(6px,env(safe-area-inset-bottom)))}
+.gplay{height:var(--vh,100vh);margin:calc(-1 * env(safe-area-inset-top)) calc(-1 * max(var(--px),env(safe-area-inset-right))) calc(-1 * max(6px,env(safe-area-inset-bottom))) calc(-1 * max(var(--px),env(safe-area-inset-left)))}
 .land .gboard{transform:translateX(-50%) scale(.85);transform-origin:top center;top:4px}
 .land .gbest{top:6px}
 .land .gbatter{height:auto;bottom:2%}
@@ -1066,6 +1066,262 @@ body{background-attachment:scroll}
   .mprog{font-size:19px}
   .course .csample{font-size:34px}
 }
+/* ===== tablet held sideways (body.tab): each screen is one scene, sized to the screen ===== */
+.tabinfo{display:none}
+.tab{--H:var(--vh,768px)}
+.tab .screen{max-width:none}
+/* home: the ballpark */
+.tabhome{position:fixed;inset:0;overflow:hidden;color:var(--ink,#0f2a57)}
+.th-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%;z-index:0;pointer-events:none}
+.th-top{position:absolute;left:0;right:0;top:0;padding:calc(14px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left));display:flex;align-items:flex-start;justify-content:space-between;gap:16px;z-index:5}
+.th-me{border:0;border-radius:22px;background:rgba(255,255,255,.92);padding:10px 20px 12px;display:flex;flex-direction:column;align-items:flex-start;box-shadow:var(--soft3d,0 6px 0 rgba(15,42,87,.18));font-family:var(--ui)}
+.th-me b{font-family:var(--title);font-weight:400;font-size:clamp(26px,calc(var(--H) * .045),42px);color:#0f2a57;line-height:1.1}
+.th-me small{font-size:clamp(17px,calc(var(--H) * .025),22px);color:#46638f}
+.th-board{position:absolute;left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top));display:flex;background:#16213f;border:5px solid #0a1530;border-radius:18px;padding:6px 6px;box-shadow:0 8px 0 rgba(10,21,48,.35)}
+.th-board div{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:calc(var(--H) * .1);padding:2px 12px;border-right:2px dashed #33466f}
+.th-board div:last-child{border:0}
+.th-board small{color:#a9bde3;font-size:clamp(15px,calc(var(--H) * .021),19px);font-family:var(--ui)}
+.th-board b{font-family:var(--title);font-weight:400;color:#ffd34d;font-size:clamp(28px,calc(var(--H) * .052),46px);line-height:1.05;text-shadow:0 0 12px rgba(255,211,77,.45);white-space:nowrap}
+.th-board b span{font-size:.5em;margin-left:3px}
+.th-board .dia b{color:#86e6ff;text-shadow:0 0 12px rgba(134,230,255,.45)}
+.th-hero{position:absolute;left:2%;bottom:calc(var(--H) * .1);height:calc(var(--H) * .7);width:44%;z-index:2;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+.th-gh{height:100%;width:auto;max-width:100%;object-fit:contain;object-position:bottom;animation:thbob 3.4s ease-in-out infinite;transform-origin:50% 100%;filter:drop-shadow(0 18px 18px rgba(10,40,20,.25))}
+@keyframes thbob{50%{transform:translateY(-1.4%) rotate(-1.2deg)}}
+@media (prefers-reduced-motion:reduce){.th-gh{animation:none}}
+.th-right{position:absolute;right:max(3%,env(safe-area-inset-right));top:calc(var(--H) * .15 + env(safe-area-inset-top));bottom:calc(var(--H) * .2);width:min(52%,calc(var(--H) * .9));display:flex;flex-direction:column;gap:calc(var(--H) * .022);z-index:3}
+.th-courses{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--H) * .018);flex:none}
+.tcourse{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 10px 12px;border:0;border-radius:20px;background:rgba(255,255,255,.88);box-shadow:var(--soft3d,0 5px 0 rgba(15,42,87,.18));position:relative;min-height:calc(var(--H) * .1)}
+.tcourse.on{background:#fff;box-shadow:0 0 0 5px #ffc83d,0 7px 0 rgba(15,42,87,.2)}
+.tc-lv{font-family:var(--title);color:#fff;background:#0f2a57;border-radius:12px;padding:3px 12px;font-size:clamp(20px,calc(var(--H) * .03),28px)}
+.tcourse.c1 .tc-lv{background:#e2232e}.tcourse.c2 .tc-lv{background:#2d8fd8}
+.tcourse .hz{font-size:clamp(34px,calc(var(--H) * .058),52px);color:#0f2a57;line-height:1}
+.tc-bar{position:absolute;left:14%;right:14%;bottom:7px;height:7px;border-radius:5px;background:#dbe6f5;overflow:hidden}
+.tc-bar i{display:block;height:100%;background:#36b37e}
+.th-mission{flex:1.25 1 0;min-height:0;border:0;border-radius:30px;background:linear-gradient(170deg,#ff535a,#d81d29 70%);color:#fff;box-shadow:0 10px 0 #a3121b,0 22px 34px rgba(80,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--H) * .008);position:relative;overflow:hidden;font-family:var(--ui)}
+.th-mission::before{content:'';position:absolute;inset:12px;border:3px dashed rgba(255,255,255,.42);border-radius:22px;pointer-events:none}
+.th-mission:active{transform:translateY(6px);box-shadow:0 4px 0 #a3121b}
+.tm-kicker{font-size:clamp(21px,calc(var(--H) * .033),31px);background:rgba(90,0,0,.2);padding:4px 18px;border-radius:30px}
+.th-mission b{font-family:var(--title);font-weight:400;font-size:clamp(60px,calc(var(--H) * .125),116px);line-height:1;text-shadow:0 6px 0 #a3121b}
+.tm-sub{font-size:clamp(19px,calc(var(--H) * .028),27px)}
+.th-mission.done{background:linear-gradient(170deg,#ffd75a,#f2a61b 70%);box-shadow:0 10px 0 #b8760a,0 22px 34px rgba(90,50,0,.2)}
+.th-mission.done b{text-shadow:0 6px 0 #b8760a}
+.th-mission.nudge{animation:thnudge .9s ease 2}
+@keyframes thnudge{30%{transform:scale(1.04) rotate(-1deg)}60%{transform:scale(.98) rotate(1deg)}}
+.th-signs{flex:1 1 0;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--H) * .022)}
+.th-sign{border:0;border-radius:26px;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;align-items:center;column-gap:10px;padding:10px 16px;text-align:left;color:#fff;font-family:var(--ui);min-height:0}
+.th-sign.free{background:linear-gradient(170deg,#58b9ff,#2a86db);box-shadow:0 9px 0 #1b62a8,0 18px 26px rgba(0,40,90,.2)}
+.th-sign.game{background:linear-gradient(170deg,#2e4f8e,#14295a);box-shadow:0 9px 0 #0a1838,0 18px 26px rgba(0,20,60,.25)}
+.th-sign img{grid-row:1 / 5;height:min(calc(var(--H) * .14),100%);width:auto;max-width:calc(var(--H) * .16);object-fit:contain}
+.th-sign b{grid-row:2;font-family:var(--title);font-weight:400;font-size:clamp(26px,calc(var(--H) * .045),40px);line-height:1.1}
+.th-sign>span{grid-row:3;font-size:clamp(17px,calc(var(--H) * .024),21px);opacity:.95}
+.th-sign.locked{filter:saturate(.4) brightness(.9)}
+.th-sign:active,.tcourse:active{transform:translateY(5px)}
+.th-fence{position:absolute;left:0;right:0;bottom:0;height:calc(var(--H) * .2);padding:0 max(20px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));display:flex;align-items:flex-end;gap:14px;z-index:4;background:linear-gradient(rgba(15,42,87,0),rgba(15,42,87,.5) 55%,rgba(15,42,87,.7))}
+.tf-cards{flex:1;min-width:0;display:flex;gap:12px;align-items:flex-end;height:100%;padding-top:8px;overflow:hidden}
+.tcard{border:0;background:none;padding:0;position:relative;flex:none;height:100%;display:flex;align-items:flex-end}
+.tcard .pcard.mini{width:calc(var(--H) * .12);max-height:100%}
+.tcard.next em{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);white-space:nowrap;background:#ffc83d;color:#0f2a57;font-style:normal;font-size:clamp(15px,calc(var(--H) * .02),18px);padding:2px 10px;border-radius:20px}
+.tf-empty{color:#fff;font-size:clamp(18px,calc(var(--H) * .026),24px);align-self:center;text-shadow:0 2px 4px rgba(0,0,0,.35)}
+.tf-all{flex:none;border:0;border-radius:22px;background:#fff;display:flex;align-items:center;gap:10px;padding:10px 18px;min-height:76px;box-shadow:var(--soft3d,0 6px 0 rgba(15,42,87,.25));font-family:var(--ui);font-size:clamp(18px,calc(var(--H) * .025),22px);color:#0f2a57;text-align:left;line-height:1.15}
+.tf-all b{font-family:var(--title);font-weight:400;font-size:1.35em}
+.tf-all img{height:calc(var(--H) * .075);width:auto}
+.tf-parent{flex:none;width:60px;height:60px;border:0;border-radius:50%;background:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center}
+.tf-parent svg{width:30px;height:30px}
+
+/* lessons */
+.tab .lessonbody{gap:clamp(18px,2.2vw,36px);padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
+.tab .lessonbody.st-intro .lmain,.tab .lessonbody.st-trace .lmain{flex:0 0 auto;width:min(58%,calc(var(--H) - 128px));justify-content:center}
+.tab .lessonbody .lside{gap:clamp(10px,calc(var(--H) * .018),20px)}
+.tab .lessonbody .guide-row .gh.guide{height:calc(var(--H) * .13)}
+.tab .lessonbody .bubble{font-size:clamp(21px,calc(var(--H) * .031),28px);min-height:0;padding:10px 18px}
+.tab .lessonbody .tracehead,.tab .lessonbody .readline{font-size:clamp(38px,calc(var(--H) * .065),58px)}
+.tab .lessonbody .say{width:clamp(56px,calc(var(--H) * .08),72px);height:clamp(56px,calc(var(--H) * .08),72px)}
+.tab .lessonbody .strokecount i{width:clamp(16px,calc(var(--H) * .022),22px);height:clamp(16px,calc(var(--H) * .022),22px)}
+.tab .lessonbody .tools .btn,.tab .lessonbody .nextbar .btn{min-height:72px;font-size:clamp(20px,calc(var(--H) * .029),26px);padding:8px 22px}
+.tab .lessonbody .tabinfo{display:flex;align-items:center;gap:clamp(14px,2vw,24px);background:#fff;border-radius:26px;padding:14px 20px;box-shadow:var(--soft3d,0 6px 0 rgba(15,42,87,.15))}
+.tab .ti-pic{flex:none;width:calc(var(--H) * .2);height:calc(var(--H) * .2);display:flex;align-items:center;justify-content:center;background:#eef7ff;border-radius:20px}
+.tab .ti-pic svg{width:86%;height:86%}
+.tab .ti-pic:empty{display:none}
+.tab .ti-text{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tab .ti-easy{font-size:clamp(22px,calc(var(--H) * .033),30px);color:#0f2a57}
+.tab .ti-n{font-size:clamp(18px,calc(var(--H) * .025),22px);color:#46638f}
+.tab .ti-word{display:flex;align-items:center;gap:10px;font-size:clamp(20px,calc(var(--H) * .028),26px);color:#0f2a57}
+.tab .ti-word .hz{font-size:1.5em;background:#fff6d6;border-radius:12px;padding:0 10px}
+.tab .lessonbody .info .meaning svg{width:calc(var(--H) * .2);height:calc(var(--H) * .2)}
+.tab .lessonbody .info .meaning .easy,.tab .lessonbody .info .note{font-size:clamp(21px,calc(var(--H) * .03),28px)}
+/* quiz */
+.tab .lessonbody.st-quiz .lmain{flex:1 1 0}
+.tab .lessonbody.st-quiz .lside{flex:1.15 1 0}
+.tab .lessonbody .qcard .qask span{font-size:clamp(26px,calc(var(--H) * .04),36px)}
+.tab .lessonbody .qcard>svg{max-height:none}
+.tab .lessonbody .choices{gap:clamp(12px,1.6vw,20px)}
+.tab .lessonbody .choices .ch{font-size:clamp(30px,calc(var(--H) * .055),50px);border-radius:26px}
+.tab .lessonbody .choices .ch .hz{font-size:clamp(64px,calc(var(--H) * .12),110px)}
+.tab .lessonbody .choices .ch svg{max-height:calc(var(--H) * .2)}
+/* match */
+.tab .lessonbody.st-match .lmain{flex:1.8 1 0}
+/* results */
+.tab .lessonbody .learned .hz{font-size:clamp(48px,calc(var(--H) * .085),76px)}
+.tab .lessonbody .gain span{font-size:clamp(22px,calc(var(--H) * .032),30px)}
+.tab .lessonbody .btns .btn{min-height:72px;font-size:clamp(20px,calc(var(--H) * .03),26px)}
+.tab .lessonbody.st-reward .lside>h2,.tab .lessonbody .lside>h2{font-size:clamp(28px,calc(var(--H) * .045),40px)}
+.tab .rmain .chest{max-height:calc(var(--H) - 110px)}
+.tab .lessonbody .nextcard{font-size:clamp(18px,calc(var(--H) * .025),22px)}
+/* mission map */
+.tab .mbody{gap:clamp(18px,2.2vw,36px)}
+.tab .scene3d{flex:1.35 1 0}
+.tab .mside{gap:calc(var(--H) * .025)}
+.tab .mside .start{min-height:calc(var(--H) * .14);font-size:clamp(40px,calc(var(--H) * .07),62px);border-radius:28px}
+.tab .mside .mprog,.tab .mside .start-sub{font-size:clamp(20px,calc(var(--H) * .029),26px)}
+.tab .mside .nextcard{padding:14px 18px}
+.tab .mside .nextcard .pcard.mini{width:calc(var(--H) * .14)}
+.tab .mside .nextcard .nc-text b{font-size:clamp(22px,calc(var(--H) * .032),30px)}
+.tab .mside .nextcard .nc-text span{font-size:clamp(18px,calc(var(--H) * .025),22px)}
+/* top bar */
+.tab .bar h1,.tab .bar .btitle{font-size:clamp(26px,calc(var(--H) * .04),36px)}
+.tab .round{width:clamp(56px,calc(var(--H) * .08),68px);height:clamp(56px,calc(var(--H) * .08),68px)}
+.tab .pill{font-size:clamp(20px,calc(var(--H) * .028),26px);min-height:52px;padding:4px 16px}
+/* lists that page */
+.tab .pager[data-pg=cards] .pgrid{--tw:calc(var(--H) * .22);--th:calc(var(--H) * .36);gap:clamp(14px,1.6vw,22px)}
+.tab .pager[data-pg^=free] .pgrid{--tw:calc(var(--H) * .14);--th:calc(var(--H) * .15);gap:14px}
+.tab .pager[data-pg^=free] .pgrid .hz{font-size:calc(var(--H) * .07)}
+.tab .pager[data-pg=shop] .pgrid{--tw:calc(var(--H) * .3);--th:calc(var(--H) * .3);gap:18px}
+.tab .pager[data-pg=gifts] .pgrid{--tw:calc(var(--H) * .5);--th:calc(var(--H) * .16);gap:16px}
+.tab .pager[data-pg^=dex] .pgrid{--tw:calc(var(--H) * .11);--th:calc(var(--H) * .11);gap:12px}
+.tab .pager[data-pg=gpick] .pgrid{--tw:calc(var(--H) * .19);--th:calc(var(--H) * .27);gap:16px}
+.tab .parrow{width:72px;height:72px}
+.tab .seg.tabs button{min-height:60px;font-size:clamp(20px,calc(var(--H) * .028),26px)}
+.tab .stile{flex-direction:column;justify-content:center;gap:8px;border-radius:26px}
+.tab .stile b{font-size:clamp(20px,calc(var(--H) * .03),26px);writing-mode:horizontal-tb}
+.tab .stile .st-price{font-size:clamp(20px,calc(var(--H) * .03),26px)}
+.tab .gtile b{font-size:clamp(20px,calc(var(--H) * .03),26px)}
+.tab .fghead,.tab .fchips button{font-size:clamp(20px,calc(var(--H) * .028),24px)}
+.tab .fchips button{min-height:56px;padding:6px 16px}
+/* derby: the picture to the edges */
+.tab .gboard{transform:translateX(-50%) scale(1.15);top:10px}
+.tab .gpickbody .start,.tab .gend .btns .btn{min-height:80px;font-size:clamp(26px,calc(var(--H) * .04),36px)}
+.tab .gpickbody .gtitle{font-size:clamp(30px,calc(var(--H) * .05),44px)}
+.tab .gpickbody .ghow,.tab .gpickbody .gpay{font-size:clamp(20px,calc(var(--H) * .028),24px)}
+.tab .gend h2{font-size:clamp(32px,calc(var(--H) * .055),48px)}
+.tab .gend .gstat b{font-size:clamp(30px,calc(var(--H) * .05),44px)}
+/* intro */
+.tab .intro3d .i3-title{transform:scale(1.25);transform-origin:center bottom}
+.tab .i3-foot .start{max-width:460px;min-height:96px;font-size:clamp(40px,calc(var(--H) * .07),60px)}
+.tab .modal .box2{max-width:min(760px,90vw);font-size:clamp(20px,calc(var(--H) * .028),24px)}
+.tab .modal .btn{min-height:72px;font-size:clamp(22px,calc(var(--H) * .03),26px)}
+.tab .modal h2{font-size:clamp(30px,calc(var(--H) * .05),42px)}
+.tab .lessonbody,.tab .mbody,.tab .fitbody,.tab .gpickbody,.tab .gend{max-width:none}
+.th-top .pills{display:flex;gap:8px;flex:none;position:relative;z-index:6}
+.th-top .pill{background:#fff}
+.th-pills{display:flex;gap:8px;flex:none}
+.th-pills .pill{background:#fff}
+.tab .lessonbody .qcard .qtext{font-size:clamp(56px,calc(var(--H) * .11),100px)}
+.tab .lessonbody .qcard{padding:16px 24px}
+.tab .mside .nc-card .pcard.mini{width:calc(var(--H) * .15)}
+.tab .mside .nc-text{font-size:clamp(18px,calc(var(--H) * .025),22px)}
+.tab .mside .nc-text b{font-size:clamp(22px,calc(var(--H) * .033),30px)}
+.tab .rmain .pcard.big{width:max(160px,min(340px,100cqw,calc(100cqh - 150px)))}
+.tab .lessonbody .reveal-title{font-size:clamp(24px,calc(var(--H) * .036),32px)}
+.tab .stile .st-price svg,.tab .stile .st-price img{width:1em;height:1em}
+.tab .stile>.spic,.tab .stile>img:first-child,.tab .stile>svg:first-child{width:calc(var(--H) * .14);height:calc(var(--H) * .14)}
+.tab .pager[data-pg=gpick] .pgrid{--tw:calc(var(--H) * .24);--th:calc(var(--H) * .34)}
+.tab .gpick b{font-size:clamp(20px,calc(var(--H) * .03),26px)}
+.tab .gpick .gp-str{font-size:clamp(16px,calc(var(--H) * .022),20px)}
+.tab .pgrid .stile{flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:12px;text-align:center}
+.tab .pgrid .stile .spic{width:calc(var(--ch,200px) * .42);height:calc(var(--ch,200px) * .42)}
+.tab .pgrid .stile b{flex:none;font-size:clamp(20px,calc(var(--H) * .03),26px)}
+.tab .pgrid .stile .st-own{font-size:clamp(15px,calc(var(--H) * .02),18px);right:10px;top:8px}
+.th-sign b{font-size:clamp(22px,min(calc(var(--H) * .045),2.8vw),40px);white-space:nowrap}
+.th-sign>span{font-size:clamp(15px,min(calc(var(--H) * .024),1.6vw),21px)}
+.th-sign img{max-width:min(calc(var(--H) * .16),9vw)}
+.tab .lessonbody .tools .btn.small,.tab .lessonbody .tools .btn{min-height:72px;font-size:clamp(20px,calc(var(--H) * .029),26px);padding:8px 22px;flex:0 1 220px}
+.tab .lessonbody.st-cardwin .rmain .pcard.big{width:min(calc(var(--H) * .44),40vw)}
+.tab .lessonbody.st-cardwin .rmain .cardfit{container-type:normal}
+/* pass 2: fuller lesson side, bigger grids */
+.tab .lessonbody .guide-row .gh.guide{height:calc(var(--H) * .19)}
+.tab .lessonbody.st-intro .info{align-self:stretch;align-items:center;background:#fff;border-radius:28px;padding:calc(var(--H) * .025) 24px;gap:calc(var(--H) * .018);box-shadow:0 7px 0 rgba(15,42,87,.12)}
+.tab .lessonbody.st-intro .readline{font-size:clamp(44px,calc(var(--H) * .08),72px)}
+.tab .lessonbody.st-intro .info .meaning{display:flex;justify-content:center;gap:clamp(16px,2vw,28px)}
+.tab .lessonbody.st-intro .info .meaning svg{width:calc(var(--H) * .24);height:calc(var(--H) * .24);background:#eef7ff;border-radius:24px}
+.tab .lessonbody.st-intro .info .meaning .easy{font-size:clamp(30px,calc(var(--H) * .05),46px);background:none;box-shadow:none;padding:0;color:#0f2a57}
+.tab .lessonbody.st-intro .info .note{font-size:clamp(20px,calc(var(--H) * .028),24px);text-align:center}
+.tab .lessonbody .tabinfo{align-self:stretch;padding:calc(var(--H) * .02) 22px}
+.tab .ti-pic{width:calc(var(--H) * .22);height:calc(var(--H) * .22)}
+.tab .ti-easy{font-size:clamp(28px,calc(var(--H) * .045),40px)}
+.tab .lessonbody .lside{justify-content:center}
+.tab .pager[data-pg^=free] .pgrid{--tw:calc(var(--H) * .175);--th:calc(var(--H) * .19);gap:16px}
+.tab .pager[data-pg^=free] .pgrid .hz{font-size:calc(var(--H) * .085)}
+.tab .pager[data-pg^=free] .pgrid small,.tab .pager[data-pg^=free] .pgrid .ft-sub{font-size:clamp(16px,calc(var(--H) * .022),20px)}
+.tab .pager[data-pg^=dex] .pgrid{--tw:calc(var(--H) * .135);--th:calc(var(--H) * .135);gap:14px}
+.tab .pager[data-pg^=dex] .pgrid .hz{font-size:calc(var(--H) * .07)}
+.tab .pager[data-pg=gpick] .pgrid{--tw:calc(var(--H) * .29);--th:calc(var(--H) * .44)}
+.tab .modal .box2{width:min(640px,80vw);max-width:none;padding:calc(var(--H) * .04) calc(var(--H) * .05)}
+.tab .modal .box2>svg:first-child,.tab .modal .box2>img:first-child,.tab .modal .box2>.spic:first-child{width:calc(var(--H) * .15);height:calc(var(--H) * .15)}
+.tab .modal p{font-size:clamp(20px,calc(var(--H) * .028),24px)}
+.tab .lessonbody.st-cardwin .bubble,.tab .lessonbody.st-reward .bubble{font-size:clamp(22px,calc(var(--H) * .032),28px)}
+.tab .lessonbody.st-cardwin .lside>h2{font-size:clamp(34px,calc(var(--H) * .06),52px)}
+.tab .lessonbody .mgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.4vw,18px)}
+.tab .lessonbody .mgrid .mc{border-radius:24px}
+.tab .pager[data-pg=gpick] .pgrid{--tw:calc(var(--H) * .25);--th:calc(var(--H) * .4)}
+.tab .pager[data-pg^=free] .pgrid{--tw:calc(var(--H) * .2);--th:calc(var(--H) * .21)}
+.tab .pager[data-pg^=free] .pgrid .hz{font-size:calc(var(--H) * .1)}
+.tab .modal .box2:has(.sheet){width:min(900px,86vw)}
+.tab .sheet{width:100%;column-gap:28px}
+.tab .sheetbox{width:calc(var(--H) * .5);height:calc(var(--H) * .5)}
+.tab .sheet .readline{font-size:clamp(40px,calc(var(--H) * .07),60px)}
+.tab .sheet .btn{min-height:72px}
+/* ===== derby: the player's own photo card ===== */
+.gbatter.photo{width:auto;max-width:none}
+.gpcard{position:relative;height:min(46vh,53vw,calc(var(--vh,700px) * .46));aspect-ratio:3/4;transform-origin:50% 100%;transition:transform .28s ease-out,filter .3s}
+.gpc-in{width:100%;height:100%;box-sizing:border-box;background:linear-gradient(180deg,#fff,#eef4ff);border:4px solid #0f2a57;border-radius:18px;padding:6px 6px 0;display:flex;flex-direction:column;box-shadow:0 10px 0 rgba(15,42,87,.25),0 18px 26px rgba(0,0,0,.25);overflow:hidden}
+.gpc-in img{flex:1;min-height:0;width:100%;object-fit:cover;object-position:50% 20%;border-radius:12px;display:block}
+.gpc-in b{font:clamp(16px,2.6vh,26px)/1.3 var(--title,inherit);color:#0f2a57;text-align:center;padding:4px 0 6px;white-space:nowrap}
+.gpc-bat{position:absolute;right:-7%;bottom:30%;width:10%;height:74%;border-radius:999px 999px 30% 30%/40px 40px 12px 12px;background:linear-gradient(90deg,#9a5a24 0,#e3a865 38%,#f7d29b 50%,#c98445 72%,#8a4e1d 100%);box-shadow:0 6px 10px rgba(0,0,0,.3);transform-origin:50% 94%;transform:rotate(-6deg);transition:transform .25s;z-index:2}
+.gpc-bat::after{content:"";position:absolute;left:12%;right:12%;bottom:0;height:22%;border-radius:0 0 8px 8px;background:repeating-linear-gradient(160deg,#1d2a44 0 6px,#33456b 6px 9px)}
+.gbatter.photo .gb-name{margin-top:10px}
+.gbatter.ready .gpcard{transform:rotate(-7deg) translateX(-4%)}
+.gbatter.ready .gpc-bat{transform:rotate(-20deg)}
+.gbatter.swing .gpcard{animation:gpSnap .45s ease-out}
+.gbatter.swing .gpc-bat{animation:gpBat .45s cubic-bezier(.2,.8,.3,1)}
+.gbatter.jump .gpcard{animation:gpJump 1s ease-out}
+.gbatter.droop .gpcard{transform:rotate(5deg) translateY(3%) scale(.96);filter:saturate(.75) brightness(.95)}
+.gbatter.droop .gpc-bat{transform:rotate(35deg)}
+@keyframes gpSnap{0%{transform:rotate(-7deg) translateX(-4%)}30%{transform:rotate(10deg) translateX(7%)}100%{transform:none}}
+@keyframes gpBat{0%{transform:rotate(-20deg)}38%{transform:rotate(108deg)}100%{transform:rotate(-6deg)}}
+@keyframes gpJump{0%,100%{transform:none}35%{transform:translateY(-20%) rotate(-5deg) scale(1.06)}60%{transform:translateY(-4%) rotate(4deg)}80%{transform:translateY(-9%)}}
+.land .gpcard{height:min(calc(var(--vh,340px) * .5),340px)}
+.tab .gpcard{height:calc(var(--H) * .52)}
+/* the walk-up moment */
+.gintro{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .3s}
+.gintro.show{opacity:1;background:radial-gradient(circle at 50% 45%,rgba(15,42,87,.35),rgba(15,42,87,.6))}
+.gi-card{display:flex;flex-direction:column;align-items:center;gap:10px;transform:scale(.8);transition:transform .45s cubic-bezier(.2,1.4,.4,1)}
+.gintro.show .gi-card{transform:scale(1)}
+.gi-card .gphoto{height:min(52vh,68vw);aspect-ratio:3/4}
+.gi-card .g3d{height:min(50vh,64vw);width:auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.35))}
+.gi-card>b{font:clamp(28px,5vh,52px)/1.2 var(--title,inherit);color:#fff;-webkit-text-stroke:2px #0f2a57;paint-order:stroke;text-shadow:0 4px 0 #0f2a57}
+.gi-card>b small{font-size:.6em}
+.gi-card .gphoto b{display:none}
+/* a photo as a little card: pick screen, walk-up, results */
+.gphoto{box-sizing:border-box;background:#fff;border:3px solid #0f2a57;border-radius:16px;padding:5px;display:flex;flex-direction:column;box-shadow:0 6px 0 rgba(15,42,87,.2)}
+.gphoto img{flex:1;min-height:0;width:100%;object-fit:cover;object-position:50% 20%;border-radius:11px}
+.gphoto b{display:none}
+.gp-img.has-photo{align-items:stretch;padding:4px 10px 0}
+.gp-img .gphoto{height:100%;width:100%;max-width:100%;margin:0 auto}
+.gend-team{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.gt-one{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:15px;color:#0f2a57}
+.gt-one .gphoto{height:86px;aspect-ratio:3/4;border-width:2px;border-radius:12px;padding:3px}
+.gt-one .g3d{height:86px;width:auto}
+.tab .gt-one .gphoto,.tab .gt-one .g3d{height:calc(var(--H) * .15)}
+.tab .gt-one{font-size:clamp(18px,calc(var(--H) * .024),22px)}
+.gend .gend-team{flex:none}
+.land .gend{grid-template-rows:none;grid-auto-rows:auto}
+.land .gend .gend-kid{grid-row:1 / span 7}
+.land.short .gt-one .gphoto,.land.short .gt-one .g3d,.short .gt-one .gphoto,.short .gt-one .g3d{height:58px}
+.short .gt-one span{display:none}
+
+.gcall{z-index:6}
+.gintro.show~.gcall,.gplay .gcall{z-index:6}
+.pgrid .gpick .gp-img .gphoto img,.gp-img .gphoto img{flex:1;min-height:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 20%}
 </style>
 </head>
 <body>
@@ -4749,6 +5005,7 @@ addPack('audio/c.bin', [["개 견", 0, 5613], ["말 마", 5613, 4845], ["소 우
 // One big start button leads into a "round": meet a new character, trace it with help,
 // write it alone, repeat for a second character, then a short quiz and a treasure chest.
 {
+const APP_VER = '2.0';
 const app = document.getElementById('app');
 
 // ---------- where the child is on the journey ----------
@@ -4940,6 +5197,7 @@ function missionDots() {
   return `<span class="mdots">${Array.from({ length: goal() }, (_, k) => `<i class="${k < n ? 'on' : ''}">${k < n ? I.star : ''}</i>`).join('')}</span>`;
 }
 SCREENS.home = () => {
+  if (document.body.classList.contains('tab')) return homeTab();
   const done = missionDoneToday();
   const cur = curStage();
   const n = nextLabel();
@@ -4960,13 +5218,54 @@ SCREENS.home = () => {
   <div class="home-foot3">${GAME_ON ? `<button data-act="cards">${A.img3('ic_crown')}<span>선수 카드 ${cardCount()}/${PL.length}</span></button>` : ''}<button data-act="parent">${I.gear}<span>어른 메뉴</span></button></div>
   <p class="fan">우리 가족이 만든 롯데 자이언츠 팬 한자 게임이에요</p></div></div>`;
 };
+// the home screen on a tablet held sideways: one ballpark scene with 건후 in front
+function homeTab() {
+  const done = missionDoneToday(), cur = curStage(), n = nextLabel(), c = CRS();
+  const courses = COURSES.map((co, k) => {
+    const cnt = co.to - co.from + 1, d = Array.from({ length: cnt }, (_, j) => stageDone(co.from + j)).filter(Boolean).length;
+    return `<button class="tcourse c${k} ${k === courseIdx() ? 'on' : ''} ${courseDone(k) ? 'clear' : ''}" data-act="course" data-k="${k}" aria-label="${co.name}"><span class="tc-lv">${co.lv}</span><span class="hz">${['一', '山', '犬'][k]}</span><span class="tc-bar"><i style="width:${Math.round(d / cnt * 100)}%"></i></span></button>`;
+  }).join('');
+  const owned = PL.map((p, i) => i).filter(i => haveCard(i));
+  const show = owned.slice(-5);
+  const fence = show.map(i => `<button class="tcard" data-act="cardpick" data-i="${i}" aria-label="${esc(PL[i].name)}">${cardHTML(i, 'show', 'mini')}</button>`).join('')
+    + (cur < PL.length && !haveCard(cur) ? `<button class="tcard next" data-act="cards" aria-label="다음 선수 카드">${cardHTML(cur, 'pieces', 'mini')}<em>다음 선수</em></button>` : '');
+  const today = todayRounds(), goalN = goal();
+  return `<div class="tabhome">
+  <img class="th-bg" src="${IMG('img/bg_home_t.webp')}" alt="" draggable="false">
+  <div class="th-top">
+    <button class="th-me" data-act="intro" aria-label="처음 화면"><b>${esc(S.name)} 한자왕 되기</b><small>${esc(rankInfo().name)}</small></button>
+    <div class="th-board" aria-label="전광판"><div><small>급수</small><b>${c.lv}</b></div><div><small>단계</small><b>${cur < PL.length ? stNo(cur) : '끝'}</b></div><div><small>오늘</small><b>${Math.min(today, goalN)}/${goalN}<span>판</span></b></div><div class="dia"><small>다이아</small><b>${S.dia}</b></div></div>
+    <div class="th-pills">${pills()}</div>
+  </div>
+  <div class="th-hero"><img class="th-gh" id="thGh" src="${IMG(done ? 'img/gh_crown.webp' : 'img/gh_hero.webp')}" alt="" draggable="false"><div class="th-shadow"></div></div>
+  <div class="th-right">
+    <div class="th-courses" role="group" aria-label="급수 고르기">${courses}</div>
+    <button class="th-mission ${done ? 'done' : ''}" data-act="mission" aria-label="오늘의 미션">
+      <span class="tm-kicker">${done ? '오늘 미션 완료!' : '오늘의 미션'}</span>
+      <b>${done ? '더 할래요' : n.big === '이어서 하기' ? '이어서 하기' : '시작!'}</b>
+      <span class="tm-sub">${c.name} · ${cur < PL.length ? stName(cur) : '모두 깼어요'}</span>
+    </button>
+    <div class="th-signs">
+      <button class="th-sign free" data-act="free" aria-label="자유 모드">${A.img3('ic_block')}<b>자유 모드</b><span>아무 한자나 골라요</span></button>
+      ${GAME_ON ? `<button class="th-sign game ${gameLocked() ? 'locked' : ''}" data-act="game" aria-label="홈런 더비">${A.img3('ic_game')}<b>홈런 더비</b><span>${gameLocked() ? '미션을 하면 열려요' : gameTicketsHTML()}</span></button>` : ''}
+    </div>
+  </div>
+  <div class="th-fence">
+    <div class="tf-cards">${fence || '<span class="tf-empty">첫 단계를 깨면 선수 카드가 여기에 서요</span>'}</div>
+    <button class="tf-all" data-act="cards">${A.img3('ic_crown')}<span>선수 카드<br><b>${cardCount()}/${PL.length}</b></span></button>
+    <button class="tf-parent" data-act="parent" aria-label="어른 메뉴">${I.gear}</button>
+  </div>
+</div>`;
+}
 let homeNudge = 0;
 SCREENS.home_after = () => {
   const done = missionDoneToday();
-  const nudge = () => { const d = document.querySelector('.door-mission'); if (d) { d.classList.remove('nudge'); void d.offsetWidth; d.classList.add('nudge'); } };
+  const nudge = () => { const d = document.querySelector('.door-mission, .th-mission'); if (d) { d.classList.remove('nudge'); void d.offsetWidth; d.classList.add('nudge'); } };
   if (!done) {
     if (homeNudge++ === 0 || !S.flow) sayAll([`${S.name}, 오늘의 미션 하러 가자!`]);
     const t = setTimeout(() => { nudge(); if (route.name === 'home') say('빨간 미션 문을 눌러 봐!'); }, 7000);
+    const gh = document.getElementById('thGh');
+    if (gh) { let k = 0; const bl = setInterval(() => { if (!gh.isConnected) return clearInterval(bl); if (++k % 4 === 0) { gh.src = IMG('img/gh_hero_blink.webp'); setTimeout(() => { if (gh.isConnected) gh.src = IMG('img/gh_hero.webp'); }, 160); } }, 1100); cleanups.push(() => clearInterval(bl)); }
     cleanups.push(() => clearTimeout(t));
   } else say('오늘 미션 다 했어! 자유 모드도 해 볼래?');
   dailyGift();
@@ -5232,6 +5531,11 @@ STEP.intro = {
 };
 let INTRO_W = null;
 
+// on a tablet the side column shows what the character means: its picture, 뜻과 소리, strokes and a word
+function tabInfo(c, n) {
+  const w = D.words.find(([x]) => x.includes(c.c) && [...x].every(ch => ch === c.c || learned(ch)));
+  return `<div class="tabinfo"><div class="ti-pic">${A.pic(c.c)}</div><div class="ti-text"><span class="ti-easy">${esc(c.easy)}</span><span class="ti-n">${n}번 그어요</span>${w ? `<span class="ti-word"><b class="hz">${w[0]}</b>${esc(w[1])}</span>` : ''}</div></div>`;
+}
 // ---- trace with help, or alone ----
 let W = null;
 STEP.trace = {
@@ -5241,6 +5545,7 @@ STEP.trace = {
     return `<div class="tracehead"><span>${c.hun} <span class="eum">${c.eum}</span></span><button class="say" data-act="sayc" data-c="${c.c}" aria-label="소리 듣기">${I.speaker}</button></div>
       <div class="wslot m"><div class="box" id="wbox">${gridSVG}<div class="hw" id="ww"></div><svg class="guide" id="wguide" viewBox="0 0 100 100"></svg></div></div>
       <div class="strokecount" id="scount">${Array.from({ length: n }, () => '<i></i>').join('')}</div>
+      ${tabInfo(c, n)}
       <div class="tools"><button class="btn small" data-act="wshow">${I.play}<span>획순 보기</span></button><button class="btn small" data-act="wredo">${I.redo}<span>처음부터</span></button></div>`;
   },
   after(f, st) {
@@ -5751,6 +6056,8 @@ SCREENS.parent = () => {
     <div class="opt"><span>등장곡</span><button class="switch ${S.walkOn !== false ? 'on' : ''}" data-act="walktog" aria-label="등장곡 켜기/끄기"></button></div>
     <div class="opt"><span>등장곡 소리</span><div class="seg">${[[0.35, '작게'], [0.6, '보통'], [0.85, '크게'], [1, '최대']].map(([v, t]) => `<button class="${Math.abs((S.walkVol == null ? 0.7 : S.walkVol) - v) < 0.13 ? 'on' : ''}" data-act="walkvol" data-v="${v}">${t}</button>`).join('')}</div></div>
     <p class="small" style="margin:0">등장곡은 선수 카드를 받을 때, 받은 카드를 누를 때, 홈런 더비 타석에서 나와요. 선수마다 곡을 바꾸려면 사진 탭에서 '곡 넣기'를 눌러요.</p>
+    <div class="opt" style="margin-top:8px"><span>버전</span><b>${APP_VER}</b>${OFF ? '<button class="btn small" data-act="vercheck">새 버전 확인</button>' : ''}</div>
+    ${OFF ? '<div class="small" id="vermsg"></div>' : ''}
   </div>
 `, rec: `  <h3>공부 기록</h3>
   <div class="card"><table class="ptable"><tr><th>범위</th><th>배운 글자</th><th>다 앎</th><th>시험</th></tr>${lvRows}</table>
@@ -6037,6 +6344,23 @@ function gSetBg() {
   const bg = document.querySelector('.gbg'); if (bg && !bg.src.endsWith(gBgSrc())) bg.src = gBgSrc();
 }
 const PER_BATTER = 5;
+// a player's own photo, as loaded on his card; 건후 and players without one keep the 3D figure
+const photoOf = k => { const ph = k >= 0 ? PHOTOS[k] : null; return ph && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(ph) ? ph : null; };
+function batterFace(k, cls = '') {
+  const b = batter(k), ph = photoOf(k);
+  return ph ? `<div class="gphoto ${cls}"><img src="${ph}" alt=""><b>${esc(b.name)}</b></div>` : `<img class="g3d ${cls}" src="${IMG(`img/bt_${b.img}_bat.webp`)}" alt="">`;
+}
+function batterInner(k) {
+  const b = batter(k), ph = photoOf(k);
+  const tail = `<span class="gb-name" id="gName">${esc(b.name)}${b.no !== '' ? ` · ${b.no}` : ''}</span><span class="gb-left" id="gBLeft"></span>`;
+  if (ph) return `<div class="gpcard" id="gPCard"><div class="gpc-in"><img src="${ph}" alt=""><b>${esc(b.name)}</b></div><i class="gpc-bat"></i></div>${tail}`;
+  return `<img id="gBatImg" src="${IMG(`img/bt_${b.img}_bat.webp`)}" alt="">${tail}`;
+}
+function setBatter(k) {
+  const bat = gEl('gBat'); if (!bat) return;
+  bat.className = 'gbatter' + (photoOf(k) ? ' photo' : '');
+  bat.innerHTML = batterInner(k);
+}
 let G = null;
 const batter = k => (k < 0 ? { name: S.name, no: '', str: 'eye', img: 'gh' } : { name: PL[k].name, no: PL[k].no, str: GSTR[k], img: String(k === 20 ? 14 : k).padStart(2, '0') });
 SCREENS.game = () => {
@@ -6045,7 +6369,7 @@ SCREENS.game = () => {
     const have = PL.map((p, i) => i).filter(i => haveCard(i));
     const tile = (k) => {
       const b = batter(k), on = G.pick.includes(k);
-      return `<button class="gpick ${on ? 'on' : ''}" data-act="gpick" data-k="${k}"><div class="gp-img"><img src="${IMG(`img/bt_${b.img}_bat.webp`)}" alt=""></div><b>${esc(b.name)}</b><span class="gp-str">${GLAB[b.str]}</span>${on ? `<i class="gp-no">${G.pick.indexOf(k) + 1}번 타자</i>` : ''}</button>`;
+      return `<button class="gpick ${on ? 'on' : ''}" data-act="gpick" data-k="${k}"><div class="gp-img ${photoOf(k) ? 'has-photo' : ''}">${batterFace(k)}</div><b>${esc(b.name)}</b><span class="gp-str">${GLAB[b.str]}</span>${on ? `<i class="gp-no">${G.pick.indexOf(k) + 1}번 타자</i>` : ''}</button>`;
     };
     return `${bar('홈런 더비')}<div class="fitbody gpickbody">
     <p class="gtitle">${have.length ? '칠 타자를 3명까지 골라요' : `${esc(S.name)}가 직접 타자로 나가요!`}</p>
@@ -6058,6 +6382,7 @@ SCREENS.game = () => {
     return `${bar('홈런 더비')}<div class="gend fitbody">
       ${A.gh(G.hr > 0 ? 'cheer' : 'thumbs', 'gend-kid')}
       <h2>${G.hr > 0 ? `홈런 ${G.hr}개! 대단해!` : '좋은 경기였어!'}</h2>
+      <div class="gend-team">${(G.order || []).map(k => `<div class="gt-one">${batterFace(k)}<span>${esc(batter(k).name)}</span></div>`).join('')}</div>
       <div class="gend-stats"><span>홈런 <b>${G.hr}</b></span><span>최고 비거리 <b>${G.best}m</b></span><span>안타 <b>${G.hits}</b></span></div>
       ${G.seen.length ? `<div class="gend-hz">${G.seen.map(c => `<span class="hz">${c}</span>`).join('')}</div><p class="small">오늘 친 공의 한자예요</p>` : ''}
       ${G.earned ? `<div class="gain"><span>${I.star}+${G.earned}</span></div>` : ''}
@@ -6072,7 +6397,8 @@ SCREENS.game = () => {
       <div><small>남은 공</small><b id="gLeft">${G.total - G.n}</b></div></div>
     <div class="gbest">최고 <b id="gBest">${G.best}</b>m</div>
     <button class="gquit round" data-act="gquit" aria-label="그만하기">${I.back}</button>
-    <div class="gbatter" id="gBat"><img id="gBatImg" src="${IMG(`img/bt_${b.img}_bat.webp`)}" alt=""><span class="gb-name" id="gName">${esc(b.name)}${b.no !== '' ? ` · ${b.no}` : ''}</span><span class="gb-left" id="gBLeft"></span></div>
+    <div class="gbatter ${photoOf(G.order[G.bi]) ? 'photo' : ''}" id="gBat">${batterInner(G.order[G.bi])}</div>
+    <div class="gintro" id="gIntro"></div>
     <div class="gzone" id="gZone"><div class="gtarget"></div><div class="gring" id="gRing"></div></div>
     <div class="gball ${eq.ball ? 'b-' + eq.ball : ''}" id="gBall"><span class="hz"></span></div>
     <div class="gtrail" id="gTrail"></div>
@@ -6102,6 +6428,8 @@ async function batterIntro() {
   me.phase = 'intro';
   const k = me.order[me.bi], b = batter(k);
   gCall(`${b.name} 타자!`, 'next');
+  const gi = gEl('gIntro');
+  if (gi) { gi.innerHTML = `<div class="gi-card">${batterFace(k)}<b>${esc(b.name)}${b.no !== '' ? ` <small>${b.no}번</small>` : ''}</b></div>`; gi.className = 'gintro show'; }
   const hint = gEl('gHint'); if (hint) hint.textContent = S.walkOn === false ? '원이 공에 닿을 때 눌러요!' : '누르면 바로 시작해요';
   await say(`다음 타자, ${b.name}!`);
   if (!me.alive || me.phase !== 'intro') return;
@@ -6112,6 +6440,7 @@ function startPlay(me) {
   if (!me || !me.alive || me.phase !== 'intro') return;
   me.phase = 'play';
   WALK.stop(0.3);
+  const gi = gEl('gIntro'); if (gi) gi.className = 'gintro';
   const hint = gEl('gHint'); if (hint) hint.textContent = '원이 공에 닿을 때 눌러요!';
   clearTimeout(me.timer); me.timer = setTimeout(nextPitch, 500);
 }
@@ -6166,6 +6495,8 @@ function nextPitch() {
   placeZone();
   const { A0, A1 } = gPts();
   me.t0 = performance.now() + 600;
+  const batEl = gEl('gBat');
+  if (batEl) { batEl.classList.remove('swing', 'jump', 'droop', 'ready'); setTimeout(() => { if (me.alive && !me.swung && !me.result) batEl.classList.add('ready'); }, 600 + me.dur * 0.35); }
   ball.style.opacity = 0; ring.style.opacity = 0; ring.className = 'gring';
   const step = now => {
     if (!me.alive) return;
@@ -6195,11 +6526,11 @@ function swing() {
   me.swung = true;
   const b = batter(me.order[me.bi]);
   const img = gEl('gBatImg'), bat = gEl('gBat');
-  img.src = IMG(`img/bt_${b.img}_bat2.webp`);
-  bat.classList.remove('swing'); void bat.offsetWidth; bat.classList.add('swing');
+  if (img) img.src = IMG(`img/bt_${b.img}_bat2.webp`);
+  bat.classList.remove('swing', 'ready'); void bat.offsetWidth; bat.classList.add('swing');
   const tr = equipped('trail');
   if (tr) { const a = document.createElement('i'); a.className = 'swingarc t-' + tr; bat.appendChild(a); setTimeout(() => a.remove(), 600); }
-  setTimeout(() => { if (img.isConnected) img.src = IMG(`img/bt_${b.img}_bat.webp`); }, 500);
+  setTimeout(() => { if (img && img.isConnected) img.src = IMG(`img/bt_${b.img}_bat.webp`); }, 500);
   sfx('flip');
   const h = gEl('gHint'); if (h) h.style.opacity = 0;
   const off = Math.abs(t - me.dur);
@@ -6212,6 +6543,7 @@ function swing() {
 function gMiss(swung) {
   const me = G; if (!me || me.result) return;
   me.result = 'miss'; me.streak = 0;
+  const bm = gEl('gBat'); if (bm) setTimeout(() => { if (bm.isConnected) { bm.classList.remove('ready'); bm.classList.add('droop'); } }, swung ? 380 : 0);
   if (swung) { sfx('miss'); gCall('헛스윙!', 'strike'); } else gCall('볼!', 'ball');
   finishPitch(false);
 }
@@ -6224,6 +6556,7 @@ function gHit(q) {
   me.result = 'hit'; me.hits++;
   if (!me.seen.includes(me.hz)) me.seen.push(me.hz);
   if (hr) { me.hr++; me.streak++; } else me.streak = 0;
+  if (hr) { const bj = gEl('gBat'); if (bj) setTimeout(() => { if (bj.isConnected) { bj.classList.remove('swing'); void bj.offsetWidth; bj.classList.add('jump'); } }, 380); }
   me.best = Math.max(me.best, dist);
   // the ball flies away: high and far for a home run
   const ball = gEl('gBall'), ring = gEl('gRing');
@@ -6264,8 +6597,7 @@ function finishPitch(hit) {
       if (me.bi === 0) me.bonus = 0;
       me.bi = (me.bi + 1) % me.order.length; me.bpitch = 0; me.streak = 0;
       const b = batter(me.order[me.bi]);
-      const img = gEl('gBatImg'); if (img) img.src = IMG(`img/bt_${b.img}_bat.webp`);
-      const nm = gEl('gName'); if (nm) nm.textContent = b.name + (b.no !== '' ? ` · ${b.no}` : '');
+      setBatter(me.order[me.bi]); void b;
       batterIntro();
     } else nextPitch();
   }, hit ? 2300 : 1100);
@@ -6600,6 +6932,12 @@ const ACT = {
     TEMP = tempFlow('exam', [{ t: 'quiz', kind: 'exam' }, { t: 'reward' }], { lv, s: COURSES[lv].from });
     go('lesson', { temp: true, back: 'parent' });
   },
+  vercheck: async b => {
+    const m = document.getElementById('vermsg'); if (m) m.textContent = '확인하는 중이에요…';
+    b.disabled = true;
+    const t = window.__PAGES ? await window.__PAGES.check() : '이 화면에서는 새 버전을 확인할 수 없어요.';
+    b.disabled = false; if (m) m.textContent = t;
+  },
   soundcheck: async b => {
     if (b.disabled) return;
     b.disabled = true;
@@ -6669,6 +7007,10 @@ function setVH() {
   document.body.classList.toggle('short', land ? h < 430 : h < 660);
   document.body.classList.toggle('tiny', land ? h < 350 : h < 590);
   document.body.classList.toggle('wide', w >= 700);
+  const tab = land && w >= 900 && h >= 560;
+  const was = document.body.classList.contains('tab');
+  document.body.classList.toggle('tab', tab);
+  if (was !== tab) setTimeout(() => { if (route && ['home', 'cards', 'shop', 'free', 'mission', 'intro'].includes(route.name) && !document.querySelector('.modal')) render(); }, 0);
   return land;
 }
 // a lesson step's main part (the writing pad, the question, the chest) goes in one column, the rest in the other
@@ -6727,7 +7069,9 @@ function layoutPagers() {
     grid.style.gridTemplateColumns = ''; grid.style.gridTemplateRows = '';
     const cs = getComputedStyle(grid);
     const gap = parseFloat(cs.columnGap) || 8, rgap = parseFloat(cs.rowGap) || 8;
-    const tw = parseFloat(cs.getPropertyValue('--tw')) || 90, th = parseFloat(cs.getPropertyValue('--th')) || 90;
+    // --tw and --th may be written with calc(): measure them
+    const px = (v, d) => { v = (v || '').trim(); if (!v) return d; if (/^[\d.]+px$/.test(v)) return parseFloat(v); const t = document.createElement('div'); t.style.cssText = `position:absolute;visibility:hidden;width:${v}`; grid.appendChild(t); const r = t.getBoundingClientRect().width; t.remove(); return r || d; };
+    const tw = px(cs.getPropertyValue('--tw'), 90), th = px(cs.getPropertyValue('--th'), 90);
     const W0 = grid.clientWidth, H0 = grid.clientHeight;
     const cols = Math.max(1, Math.floor((W0 + gap) / (tw + gap)));
     const rows = Math.max(1, Math.floor((H0 + rgap) / (th + rgap)));
@@ -6791,10 +7135,36 @@ window.__hanja = { get S() { return S; }, get Q() { return Q; }, get W() { retur
 }
 </script>
 <script>(function () {
+  let REG = null, offered = false;
+  function swapNow(sw) {
+    let done = false;
+    const go = () => { if (done) return; done = true; location.reload(); };
+    navigator.serviceWorker.addEventListener('controllerchange', go, { once: true });
+    sw.postMessage('skip'); setTimeout(go, 4000);
+  }
+  // a new version is stored and waiting: offer it with one button
+  function offer(reg) {
+    if (offered || !reg.waiting || !navigator.serviceWorker.controller) return;
+    offered = true;
+    const el = note('<b>새 버전이 있어요</b><span>지금 바꿔도 기록과 사진은 그대로 남아요.</span><button type="button">지금 바꾸기</button>', 'offnew', true);
+    el.querySelector('button').onclick = () => { el.querySelector('button').disabled = true; swapNow(reg.waiting); };
+  }
+  function watchReg(reg) {
+    reg.addEventListener('updatefound', () => {
+      const nw = reg.installing; if (!nw) return;
+      nw.addEventListener('statechange', () => { if (nw.state === 'installed') offer(reg); });
+    });
+    const look = () => { reg.update().catch(() => {}); };
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') look(); });
+    addEventListener('pageshow', look); addEventListener('online', look);
+    setInterval(look, 20 * 60 * 1000);
+  }
   async function updateFirst() {
     if (!('serviceWorker' in navigator)) return false;
     try {
-      const reg = await navigator.serviceWorker.register('sw.js');
+      const reg = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
+      REG = reg; watchReg(reg);
+      // a version that finished storing last time: switch to it before the game starts
       if (reg.waiting && navigator.serviceWorker.controller) {
         const sw = reg.waiting;
         await new Promise(r => { navigator.serviceWorker.addEventListener('controllerchange', r, { once: true }); sw.postMessage('skip'); setTimeout(r, 4000); });
@@ -6803,7 +7173,23 @@ window.__hanja = { get S() { return S; }, get Q() { return Q; }, get W() { retur
       reg.update().catch(() => {});
     } catch (e) { /* not on https: no offline */ }
     return false;
-  }  function note(html, id, sticky) {
+  }
+  // for the adult menu: look for a new version now, and say which one is stored
+  async function check() {
+    if (!REG) return '이 화면에서는 새 버전을 확인할 수 없어요.';
+    try { await REG.update(); } catch (e) { return '인터넷에 연결되어 있지 않아서 확인하지 못했어요.'; }
+    await new Promise(r => setTimeout(r, 1500));
+    if (REG.installing) {
+      await new Promise(r => { const w = REG.installing; const f = () => { if (w.state === 'installed' || w.state === 'redundant') r(); }; w.addEventListener('statechange', f); setTimeout(r, 60000); });
+    }
+    if (REG.waiting) { offered = false; offer(REG); return '새 버전을 받았어요. 위의 \'지금 바꾸기\'를 눌러요.'; }
+    return '지금 쓰는 버전이 가장 새 버전이에요.';
+  }
+  async function stored() {
+    const w = navigator.serviceWorker && (navigator.serviceWorker.controller || (REG && REG.active)); if (!w) return null;
+    return new Promise(res => { const ch = new MessageChannel(); ch.port1.onmessage = e => res(e.data && e.data.version); w.postMessage('status', [ch.port2]); setTimeout(() => res(null), 2000); });
+  }
+  function note(html, id, sticky) {
     let el = document.getElementById(id);
     if (!el) { el = document.createElement('div'); el.id = id; el.className = 'offnote'; document.body.appendChild(el); }
     el.innerHTML = html;
@@ -6838,7 +7224,7 @@ window.__hanja = { get S() { return S; }, get Q() { return Q; }, get W() { retur
     try { if (sessionStorage.getItem('homehint')) return; } catch (e) { /* */ }
     const el = note(`<b>홈 화면에 추가해 주세요</b><span>사파리의 공유 버튼 → '홈 화면에 추가'를 누른 다음, 홈 화면의 건후 한자왕 아이콘으로 열어요. 묶음 파일도 아이콘으로 연 화면에서 불러와야 해요. 사파리 창과 아이콘 앱은 저장 공간이 따로예요.</span><button type="button">알겠어요</button>`, 'homehint', true);
     el.querySelector('button').onclick = () => { el.remove(); try { sessionStorage.setItem('homehint', '1'); } catch (e) { /* */ } };
-  }  window.__PAGES = { updateFirst: updateFirst, ready: function () { homeHint(); watchStore(); } };
+  }  window.__PAGES = { updateFirst: updateFirst, check: check, stored: stored, ready: function () { homeHint(); watchStore(); if (REG) offer(REG); } };
 })();
 </script>
 <script>

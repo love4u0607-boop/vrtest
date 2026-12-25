@@ -1,5 +1,5 @@
 // Stores every file of the game at the first visit, then serves them from the device.
-const VERSION = 'e66e39a300';
+const VERSION = 'fc2277e8e0';
 const CACHE = 'hanja7-' + VERSION;
 const FILES = ["index.html", "manifest.webmanifest", "apple-touch-icon.png", "icon-512.png"];
 self.addEventListener('install', e => {
@@ -8,7 +8,7 @@ self.addEventListener('install', e => {
     for (const f of FILES) {
       if (await c.match(f)) continue;
       for (let t = 0; t < 3; t++) {
-        try { const r = await fetch(f, { cache: 'reload' }); if (r.ok) { await c.put(f, r); break; } } catch (err) { /* try again */ }
+        try { const r = await fetch(f + (f.includes('?') ? '&' : '?') + 'v=' + VERSION, { cache: 'reload' }); if (r.ok) { await c.put(f, r); break; } } catch (err) { /* try again */ }
         if (t === 2) throw new Error('could not store ' + f);
       }
     }
