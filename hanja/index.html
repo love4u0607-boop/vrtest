@@ -1322,6 +1322,72 @@ body{background-attachment:scroll}
 .gcall{z-index:6}
 .gintro.show~.gcall,.gplay .gcall{z-index:6}
 .pgrid .gpick .gp-img .gphoto img,.gp-img .gphoto img{flex:1;min-height:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 20%}
+/* ===== 2.1 ===== */
+/* the bob on a 3D figure keeps it centred on its card (phones too) */
+@keyframes bobc{0%,100%{transform:translateX(-50%)}50%{transform:translateX(-50%) translateY(-3%)}}
+.reveal .pcard.big .part img.player3d{animation:bobc 2s ease-in-out infinite}
+/* card win: card and chest fill the page */
+.tab .lessonbody.st-cardwin .lmain{flex:1 1 0;min-width:0}
+.tab .lessonbody.st-cardwin .reveal{height:auto;justify-content:center;gap:12px}
+.tab .lessonbody.st-cardwin .reveal-title{font-size:clamp(26px,calc(var(--H) * .042),38px);padding:6px 22px}
+.tab .lessonbody.st-cardwin .rmain .pcard.big,.tab .rmain .pcard.big{width:min(36vw,calc((var(--H) - 330px) / 1.2))}
+.tab .rmain .pcard.big .pname{font-size:clamp(30px,calc(var(--H) * .05),44px)}
+.tab .rmain .pcard.big .ppos{font-size:clamp(18px,calc(var(--H) * .026),22px)}
+.tab .rmain .pcard.big .ptop{font-size:clamp(14px,calc(var(--H) * .02),18px)}
+.tab .lessonbody.st-cardwin .lside{flex:1 1 0;align-items:center;text-align:center}
+.tab .lessonbody.st-cardwin .bigstars svg{width:calc(var(--H) * .085);height:calc(var(--H) * .085)}
+.tab .lessonbody.st-cardwin .chest.csm{width:calc(var(--H) * .26);height:calc(var(--H) * .26)}
+.tab .lessonbody .bigstars+div{font-size:clamp(20px,calc(var(--H) * .028),24px)!important}
+/* reward: 건후 and the text match the chest */
+.tab .lessonbody.st-reward .guide-row .gh.guide,.tab .lessonbody .lside>.gh{height:calc(var(--H) * .24)}
+.tab .lessonbody .pieceline{font-size:clamp(20px,calc(var(--H) * .028),24px)}
+.tab .lessonbody .pieceline b{font-size:clamp(24px,calc(var(--H) * .036),30px)}
+.tab .lessonbody .pieceline .pcard.mini{width:calc(var(--H) * .15)}
+.tab .lessonbody .stagebar,.tab .lessonbody .goldnote,.tab .lessonbody .small{font-size:clamp(20px,calc(var(--H) * .027),23px)}
+.tab .lessonbody .mdone b{font-size:clamp(24px,calc(var(--H) * .036),30px)}
+.tab .lessonbody .mdone span{font-size:clamp(20px,calc(var(--H) * .027),23px)}
+/* quiz: bigger secondary text, a big speaker with 건후 listening */
+.tab .lessonbody .combo{font-size:clamp(20px,calc(var(--H) * .028),24px);padding:4px 12px}
+.tab .lessonbody .qask button{width:clamp(52px,calc(var(--H) * .075),64px);height:clamp(52px,calc(var(--H) * .075),64px)}
+.tab .lessonbody .qcard{margin-bottom:calc(var(--H) * .02)}
+.tab .lessonbody .choices{margin-bottom:calc(var(--H) * .02)}
+.qlwrap{display:flex;align-items:center;justify-content:center;gap:12px}
+.qlwrap .ql-gh{display:none}
+.qlisten{position:relative}
+.qlisten .qlw{position:absolute;inset:-10px;border-radius:50%;border:4px solid rgba(63,169,245,.45);animation:qlw 1.8s ease-out infinite;pointer-events:none}
+.qlisten .qlw.w2{animation-delay:.9s}
+@keyframes qlw{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.35);opacity:0}}
+.tab .qlwrap{gap:calc(var(--H) * .03);margin:calc(var(--H) * .02) 0}
+.tab .qlwrap .ql-gh{display:block;height:calc(var(--H) * .3);width:auto}
+.tab .lessonbody .qlisten{width:calc(var(--H) * .27);height:calc(var(--H) * .27);margin:0}
+.tab .lessonbody .qlisten svg{width:46%;height:46%}
+/* free mode and shop: no small text a child reads */
+.tab .pager[data-pg^=free] .ft small{font-size:clamp(18px,calc(var(--H) * .025),22px)}
+.tab .fchip{min-height:60px;min-width:60px;font-size:clamp(22px,calc(var(--H) * .032),28px)}
+.tab .fghead b{font-size:clamp(24px,calc(var(--H) * .036),32px)}
+.tab .fghead .small,.tab .shopnote{font-size:clamp(20px,calc(var(--H) * .027),23px)}
+.tab .seg.tabs button{min-height:60px;font-size:clamp(20px,calc(var(--H) * .029),25px)}
+.tab .gtile b{font-size:clamp(22px,calc(var(--H) * .032),28px)}
+.tab .gtile .st-own,.tab .gtile .gt-bar+span,.tab .gtile span{font-size:clamp(18px,calc(var(--H) * .025),21px)}
+.tab .stile .st-own{font-size:clamp(17px,calc(var(--H) * .023),20px)}
+/* card album: room for the page arrows */
+.tab .pfoot{height:88px}
+/* home: a margin under the fence, above the iPad's home bar */
+.th-fence{padding-bottom:calc(var(--H) * .03 + env(safe-area-inset-bottom))}
+/* derby photo card: the real card, moving as one */
+.gpcard{height:auto;aspect-ratio:auto;width:min(40vw,calc(var(--vh,700px) * .3))}
+.land .gpcard{height:auto;width:calc(var(--vh,340px) * .34)}
+.tab .gpcard{height:auto;width:calc(var(--H) * .33)}
+.gpcard .pcard.gpc-card{width:100%;margin:0;box-shadow:0 10px 0 rgba(6,23,58,.35),0 18px 26px rgba(0,0,0,.28)}
+.gbatter.photo.swing img,.gbatter.photo img{animation:none;filter:none}
+.gbatter.photo .gb-name{display:none}
+.gintro .pcard.gi-pcard{width:min(58vw,calc(var(--vh,700px) * .36))}
+.gi-card:has(.gi-pcard)>b{display:none}
+.gplay .gboard,.gplay .gbest{z-index:55}
+.tab .pager[data-pg^=free] .ft small{font-size:clamp(20px,calc(var(--H) * .027),23px)}
+.tab .lessonbody.st-cardwin .btns,.tab .lessonbody.st-reward .btns{width:100%;max-width:560px;align-self:center}
+.tab .lessonbody .btns .btn{white-space:nowrap;flex:1 1 0}
+.screen:has(.gplay){overflow:visible}
 </style>
 </head>
 <body>
@@ -4528,7 +4594,7 @@ const QGEN = {
   },
   listen(t, wide) {
     const opts = shuffle([t, ...distractChars(t, near(t, wide), 3)]);
-    return { type: 'listen', c: t, ask: '잘 듣고 한자를 골라요', auto: reading(t), prompt: `<button class="qlisten" data-act="replay" aria-label="다시 듣기">${I.speaker}</button>`,
+    return { type: 'listen', c: t, ask: '잘 듣고 한자를 골라요', auto: reading(t), prompt: `<div class="qlwrap">${A.gh('happy', 'ql-gh')}<button class="qlisten" data-act="replay" aria-label="다시 듣기">${I.speaker}<i class="qlw"></i><i class="qlw w2"></i></button></div>`,
       choices: opts.map(o => ({ html: `<span class="hz">${o.c}</span>`, ok: o === t })) };
   },
   pic(t, wide) {
@@ -5005,7 +5071,7 @@ addPack('audio/c.bin', [["개 견", 0, 5613], ["말 마", 5613, 4845], ["소 우
 // One big start button leads into a "round": meet a new character, trace it with help,
 // write it alone, repeat for a second character, then a short quiz and a treasure chest.
 {
-const APP_VER = '2.0';
+const APP_VER = '2.1';
 const app = document.getElementById('app');
 
 // ---------- where the child is on the journey ----------
@@ -6353,7 +6419,7 @@ function batterFace(k, cls = '') {
 function batterInner(k) {
   const b = batter(k), ph = photoOf(k);
   const tail = `<span class="gb-name" id="gName">${esc(b.name)}${b.no !== '' ? ` · ${b.no}` : ''}</span><span class="gb-left" id="gBLeft"></span>`;
-  if (ph) return `<div class="gpcard" id="gPCard"><div class="gpc-in"><img src="${ph}" alt=""><b>${esc(b.name)}</b></div><i class="gpc-bat"></i></div>${tail}`;
+  if (ph) return `<div class="gpcard" id="gPCard">${cardHTML(k, 'show', 'gpc-card')}<i class="gpc-bat"></i></div>${tail}`;
   return `<img id="gBatImg" src="${IMG(`img/bt_${b.img}_bat.webp`)}" alt="">${tail}`;
 }
 function setBatter(k) {
@@ -6429,7 +6495,7 @@ async function batterIntro() {
   const k = me.order[me.bi], b = batter(k);
   gCall(`${b.name} 타자!`, 'next');
   const gi = gEl('gIntro');
-  if (gi) { gi.innerHTML = `<div class="gi-card">${batterFace(k)}<b>${esc(b.name)}${b.no !== '' ? ` <small>${b.no}번</small>` : ''}</b></div>`; gi.className = 'gintro show'; }
+  if (gi) { gi.innerHTML = `<div class="gi-card">${photoOf(k) ? cardHTML(k, 'show', 'gi-pcard') : batterFace(k)}<b>${esc(b.name)}${b.no !== '' ? ` <small>${b.no}번</small>` : ''}</b></div>`; gi.className = 'gintro show'; }
   const hint = gEl('gHint'); if (hint) hint.textContent = S.walkOn === false ? '원이 공에 닿을 때 눌러요!' : '누르면 바로 시작해요';
   await say(`다음 타자, ${b.name}!`);
   if (!me.alive || me.phase !== 'intro') return;
@@ -6579,7 +6645,7 @@ function gHit(q) {
   const d = gEl('gDist');
   if (d) { d.textContent = dist + 'm'; d.className = 'gdist show' + (hr ? ' hr' : ''); setTimeout(() => { if (d.isConnected) d.className = 'gdist'; }, 1600); }
   if (hr && equipped('fire')) fireworks(area);
-  if (hr) { confetti(innerWidth / 2, innerHeight * 0.22, q === 'perfect' ? 110 : 70); if (me.streak >= 2) setTimeout(() => confetti(innerWidth * 0.3, innerHeight * 0.2, 60), 350); }
+  if (hr) { confetti(innerWidth / 2, innerHeight * 0.42, q === 'perfect' ? 110 : 70); if (me.streak >= 2) setTimeout(() => confetti(innerWidth * 0.3, innerHeight * 0.4, 60), 350); }
   sayAll([hr ? '홈런!' : '안타!', reading(CH[me.hz])]);
   finishPitch(true);
 }
