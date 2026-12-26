@@ -1762,6 +1762,43 @@ body:not(.land) .rv-upwrap{width:min(56vw,calc((100vh - 440px) * .62))}
 @media (max-height:520px){.land .rv-upwrap{width:min(26vw,calc((100vh - 60px) * .6))}.land .rv-up .rv-stage{padding-left:14vw}}
 body:not(.land) .rv-upwrap{width:min(50vw,calc((100vh - 540px) * .6))}
 @media (max-width:500px){body:not(.land) .rv-upwrap{width:min(56vw,calc((100vh - 380px) * .62))}}
+/* ===== 2.4.1: more sparkle, more with each grade; the 홈런왕 card most ===== */
+.pcard.gold,.pcard.tier2,.pcard.tier3,.pcard.king{overflow:hidden;isolation:isolate}
+.pcard.gold::after,.pcard.tier2::after,.pcard.tier3::after,.pcard.king::after,
+.uptile.t1::after,.uptile.t2::after,.uptile.t3::after,.uptile.king::after{content:'';position:absolute;inset:auto;top:-12%;bottom:-12%;left:0;right:auto;width:42%;z-index:3;pointer-events:none;border-radius:0;
+  background:linear-gradient(100deg,transparent 10%,rgba(255,255,255,.75) 50%,transparent 90%);background-size:auto;
+  transform:translateX(-150%) skewX(-14deg);animation:sweep 4.6s ease-in-out infinite;will-change:transform}
+.pcard.gold::after,.uptile.t1::after{opacity:.65}
+.pcard.tier2::after,.uptile.t2::after{animation-duration:3.4s;opacity:.85}
+.pcard.tier3::after,.uptile.t3::after{animation-duration:2.8s;background:linear-gradient(100deg,transparent 8%,rgba(255,170,235,.55) 32%,rgba(255,255,255,.9) 50%,rgba(150,225,255,.6) 66%,transparent 92%)}
+.pcard.king::after,.uptile.king::after{animation-duration:2.4s;opacity:1;background:linear-gradient(100deg,transparent 8%,rgba(255,236,150,.7) 35%,rgba(255,255,255,.95) 50%,rgba(255,220,110,.7) 65%,transparent 92%)}
+@keyframes sweep{0%,50%{transform:translateX(-150%) skewX(-14deg)}100%{transform:translateX(340%) skewX(-14deg)}}
+.uptile.t1,.uptile.t2,.uptile.t3,.uptile.king{overflow:hidden}
+/* twinkling stars on the frame, never over the face */
+.pcard.gold::before,.pcard.tier2::before,.pcard.tier3::before,.pcard.king::before,
+.uptile.t1::before,.uptile.t2::before,.uptile.t3::before,.uptile.king::before{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;text-shadow:none;letter-spacing:0;
+  background:radial-gradient(circle at 93% 5%,#fff 0 1.6px,rgba(255,255,255,.55) 2.4px,transparent 5px),radial-gradient(circle at 5% 96%,#fff 0 1.4px,transparent 4.5px);
+  animation:twk 2.4s ease-in-out infinite}
+.pcard.tier2::before,.uptile.t2::before{background:radial-gradient(circle at 93% 5%,#fff 0 2px,rgba(255,255,255,.6) 3px,transparent 6px),radial-gradient(circle at 4% 50%,#fff 0 1.5px,transparent 4.5px),radial-gradient(circle at 96% 62%,#fff 0 1.8px,transparent 5px),radial-gradient(circle at 6% 96%,#fff 0 1.5px,transparent 4.5px);animation-duration:1.9s}
+.pcard.tier3::before,.uptile.t3::before,.pcard.king::before,.uptile.king::before{content:'✦';color:#fff;font-size:15px;line-height:1;text-align:right;padding:3px 5px;text-shadow:0 0 6px #fff,0 0 12px #c9a6ff;
+  background:radial-gradient(circle at 4% 34%,#fff 0 2px,rgba(255,255,255,.6) 3px,transparent 6px),radial-gradient(circle at 96% 58%,#fff 0 2px,transparent 6px),radial-gradient(circle at 5% 80%,#fff 0 1.6px,transparent 5px),radial-gradient(circle at 60% 98%,#fff 0 1.6px,transparent 5px),radial-gradient(circle at 30% 3%,#fff 0 1.5px,transparent 4.5px);animation-duration:1.5s}
+.pcard.king::before,.uptile.king::before{content:'✦ ✦';color:#fff6c8;text-shadow:0 0 6px #fff,0 0 14px #ffc83d}
+.pcard.mini::before{font-size:9px;padding:1px 3px}
+@keyframes twk{0%,100%{opacity:.2;transform:scale(.96)}50%{opacity:1;transform:scale(1)}}
+/* 다이아: a holographic frame that shifts colour */
+.pcard.tier3,.uptile.t3{background-size:320% 320%;animation:holo 7s linear infinite}
+@keyframes holo{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+/* 홈런왕: a warm glow that breathes */
+.pcard.king{box-shadow:0 6px 0 #a86f00,0 0 0 2px rgba(255,246,200,.9) inset,0 0 22px rgba(255,200,60,.75);animation:kingglow 2.2s ease-in-out infinite}
+.pcard.king.tier3{animation:holo 7s linear infinite,kingglow 2.2s ease-in-out infinite}
+.uptile.king{box-shadow:0 5px 0 #a86f00,0 0 16px rgba(255,200,60,.8)}
+@keyframes kingglow{0%,100%{box-shadow:0 6px 0 #a86f00,0 0 0 2px rgba(255,246,200,.9) inset,0 0 14px rgba(255,200,60,.5)}50%{box-shadow:0 6px 0 #a86f00,0 0 0 2px rgba(255,246,200,.9) inset,0 0 30px rgba(255,210,80,.95)}}
+.pcard .pname small{display:block}
+@media (prefers-reduced-motion:reduce){.pcard::after,.pcard::before,.uptile::after,.uptile::before,.pcard.tier3,.uptile.t3,.pcard.king{animation:none!important}}
+/* the dark top bar reaches both edges of the screen */
+.screen:has(> .bar){width:auto;margin-left:calc(-1 * var(--px));margin-right:calc(-1 * var(--px));padding-left:var(--px);padding-right:var(--px)}
+.screen:has(> .lesson-top){width:auto;margin-left:calc(-1 * var(--px));margin-right:calc(-1 * var(--px));padding-left:var(--px);padding-right:var(--px)}
+.uptile.max{opacity:1}
 
 </style>
 </head>
@@ -5500,7 +5537,7 @@ addPack('audio/d.bin', [["누굴까?", 0, 5613], ["조각이 한 개 남았어!"
 // One big start button leads into a "round": meet a new character, trace it with help,
 // write it alone, repeat for a second character, then a short quiz and a treasure chest.
 {
-const APP_VER = '2.4';
+const APP_VER = '2.4.1';
 const app = document.getElementById('app');
 
 // ---------- where the child is on the journey ----------
@@ -5718,7 +5755,7 @@ function upTiersHTML() {
   const c = [0, 0, 0, 0]; upOwned().forEach(i => c[tierOf(i)]++);
   return `<span class="uptiers"><i class="k1">${c[1]}</i><i class="k2">${c[2]}</i><i class="k3">${c[3]}</i></span>`;
 }
-function upLine(i) { return tierOf(i) >= 3 ? `${PL[i].name} · 다이아 카드` : `${PL[i].name} · ${tierName(tierOf(i) + 1)}까지 ${upLeft(i)}칸`; }
+function upLine(i) { return tierOf(i) >= 3 ? `${pName(i)} · 다이아 카드` : `${pName(i)} · ${tierName(tierOf(i) + 1)}까지 ${upLeft(i)}칸`; }
 // an unfinished card shows its picture blurred: a tiny copy scaled up, sharper with each piece but never clear
 function blurArt(i, got, n) {
   const lv = Math.max(0, Math.min(1, n ? got / n : 0));
@@ -5775,8 +5812,10 @@ function cardHTML(i, mode = 'auto', extra = '') {
   }
   const tt = mode === 'tier' ? +(/\bt(\d)\b/.exec(extra) || [0, tierOf(i)])[1] : tierOf(i);
   const tcls = tt >= 3 ? 'tier3' : tt === 2 ? 'tier2' : tt === 1 ? 'gold' : '';
-  return `<div class="pcard ${tcls} ${p.special ? 'special' : ''} ${extra}"><div class="ptop">롯데 자이언츠</div><div class="part">${cardArt(i)}${tt >= 1 ? `<span class="ptier">${tierName(tt)}</span>` : ''}<span class="pno">${p.no}</span></div><div class="pname">${p.title ? `<small>${esc(p.title)}</small>` : ''}${esc(p.name)}</div><div class="ppos">${p.pos} · ${p.no}번</div></div>`;
+  return `<div class="pcard ${tcls} ${p.special ? 'special' : ''} ${i === 20 ? 'king' : ''} ${extra}"><div class="ptop">롯데 자이언츠</div><div class="part">${cardArt(i)}${tt >= 1 ? `<span class="ptier">${tierName(tt)}</span>` : ''}<span class="pno">${p.no}</span></div><div class="pname">${p.title ? `<small>${esc(p.title)}</small>` : ''}${esc(pName(i))}</div><div class="ppos">${p.pos} · ${p.no}번</div></div>`;
 }
+// the name as he reads it: the crown card is 홈런왕 한동희, so the two 한동희 cards never look the same
+const pName = i => (PL[i] && PL[i].title === '홈런왕' ? '홈런왕 ' : '') + (PL[i] ? PL[i].name : '');
 const playerLine = i => `${PL[i].title ? PL[i].title + ' ' : ''}${PL[i].name} 선수! 등번호 ${PL[i].no}번, ${PL[i].pos}!`;
 
 // ---------- the opening screen: 건후 in his uniform ----------
@@ -5845,7 +5884,7 @@ function homeTab() {
   }).join('');
   const owned = PL.map((p, i) => i).filter(i => haveCard(i));
   const show = owned.slice(-5);
-  const fence = show.map(i => `<button class="tcard" data-act="cardpick" data-i="${i}" aria-label="${esc(PL[i].name)}">${cardHTML(i, 'show', 'mini')}</button>`).join('')
+  const fence = show.map(i => `<button class="tcard" data-act="cardpick" data-i="${i}" aria-label="${esc(pName(i))}">${cardHTML(i, 'show', 'mini')}</button>`).join('')
     + (cur >= 0 && cur < REG && !haveCard(cur) ? `<button class="tcard next" data-act="cards" aria-label="다음 선수 카드">${cardHTML(cur, 'pieces', 'mini')}<em>다음 선수</em></button>`
       : upMode() && upTarget() >= 0 ? `<button class="tcard next up" data-act="cards" aria-label="강화할 선수">${cardHTML(upTarget(), 'auto', 'mini')}<em>강화 ${upPips(upTarget())}</em></button>` : '');
   const today = todayRounds(), goalN = goal();
@@ -6524,7 +6563,7 @@ STEP.reward = {
       extra = `<div class="small">${e.late ? `${COURSES[f.lv || 0].exam.min}분이 다 지났어요. ` : ''}${e.n}문제 중 ${e.ok}개 맞혔어요. 대한검정회 ${LV_NAME[f.lv || 0]}은 ${COURSES[f.lv || 0].exam.n}문제 중 ${COURSES[f.lv || 0].exam.pass}개 이상이면 합격이에요.</div>`;
     } else if (f.kind === 'char') title = `${f.steps[0].c} 연습 끝!`;
     else if (f.kind === 'up') { const q = r.quiz || { ok: 0, n: 0 }; title = q.n && q.ok >= q.n ? '다 맞혔어요!' : '복습 한 판 끝!'; extra = q.n ? `<div style="font-size:22px">${q.n}문제 중 ${q.ok}개 맞혔어요</div>` : ''; }
-    if (st.upRes) { const u = st.upRes; extra += `<div class="upres"><span class="ut-art upres-art t${tierOf(u.i)}">${cardArt(u.i)}</span><div><b>${esc(PL[u.i].name)} ${u.to > u.from ? `${tierName(u.to)} 카드!` : `게이지 +${u.n}`}</b>${upPips(u.i)}<span class="muted">${u.to >= 3 ? '가장 높은 등급이에요' : `${tierName(u.to + 1)}까지 ${upLeft(u.i)}칸 남았어요`}</span></div></div>`; }
+    if (st.upRes) { const u = st.upRes; extra += `<div class="upres"><span class="ut-art upres-art t${tierOf(u.i)}">${cardArt(u.i)}</span><div><b>${esc(pName(u.i))} ${u.to > u.from ? `${tierName(u.to)} 카드!` : `게이지 +${u.n}`}</b>${upPips(u.i)}<span class="muted">${u.to >= 3 ? '가장 높은 등급이에요' : `${tierName(u.to + 1)}까지 ${upLeft(u.i)}칸 남았어요`}</span></div></div>`; }
     let cardBlock = '';
     if (newCard) cardBlock = `<div class="reveal"><div class="reveal-title">새 선수 카드!</div><div class="cardfit">${cardHTML(f.s, 'show', 'big flipin')}</div></div>`;
     else if (!f.temp && f.kind === 'learn') cardBlock = `<div class="pieceline">${cardHTML(f.s, 'pieces', 'mini')}<div><b>${stName(f.s)} 선수 카드</b><br><span class="muted">조각 ${STAGE[f.s].filter(c => learned(c.c)).length}개 열렸어요</span></div></div>`;
@@ -6648,7 +6687,7 @@ function openChest() {
 // ---------- cards, dex, parent area ----------
 SCREENS.cards = () => {
   const cur = curStage();
-  const cards = PL.map((p, i) => `<button class="cardbtn ${haveCard(i) ? 'own' : ''}" data-act="cardpick" data-i="${i}" aria-label="${haveCard(i) ? p.name : stName(i) + ' 선수'}">${cardHTML(i, haveCard(i) ? 'auto' : i === cur ? 'pieces' : 'auto')}${haveCard(i) && upMode() ? upPips(i) : ''}</button>`);
+  const cards = PL.map((p, i) => `<button class="cardbtn ${haveCard(i) ? 'own' : ''}" data-act="cardpick" data-i="${i}" aria-label="${haveCard(i) ? pName(i) : stName(i) + ' 선수'}">${cardHTML(i, haveCard(i) ? 'auto' : i === cur ? 'pieces' : 'auto')}${haveCard(i) && upMode() ? upPips(i) : ''}</button>`);
   return `${bar(`선수 카드 ${cardCount()}/${REG}${upMode() ? ` · ${upTiersHTML()}` : ''}`)}<div class="fitbody">${pagerHTML('cards', cards)}</div>`;
 };
 SCREENS.cards_after = () => say(`선수 카드 ${cardCount()}장을 모았어!`);
@@ -6728,7 +6767,7 @@ SCREENS.parent = () => {
       <div class="row" style="margin-top:6px"><button class="btn small" data-act="phload">묶음·사진 파일 불러오기</button></div>
       <div class="small" id="phmsg"></div></div>`}
     <p class="small" style="margin:0 0 10px">파일 이름에 선수 이름이 있으면(예: 황성빈.jpg) 그 선수 카드에 바로 들어가요. 이름을 모르는 사진은 누구인지 물어봐요.</p>
-    <div class="photolist">${PL.map((p, i) => `<div class="photorow ${PHOTOS[i] ? 'has' : ''}"><div class="thumb">${cardArt(i)}</div><span>${i + 1}. ${esc(p.name)} <span class="muted">${p.no}번</span>${PHOTOS[i] ? '<em class="phok">사진 있음</em>' : ''}</span><button class="btn small" data-act="photo" data-i="${i}">${PHOTOS[i] ? '바꾸기' : '사진 넣기'}</button>${PHOTOS[i] ? `<button class="btn small" data-act="refit" data-i="${i}">맞추기</button><button class="btn small" data-act="unphoto" data-i="${i}">지우기</button>` : ''}<div class="wrow"><span class="wlab">${I.speaker}<span>등장곡: ${WALK.HAVE[i] ? '<b>내가 넣은 곡</b>' : '직접 만든 곡'}</span></span><button class="btn small" data-act="walkplay" data-i="${i}">듣기</button><button class="btn small" data-act="walkset" data-i="${i}">${WALK.HAVE[i] ? '곡 바꾸기' : '곡 넣기'}</button>${WALK.HAVE[i] ? `<button class="btn small" data-act="walkdel" data-i="${i}">곡 지우기</button>` : ''}</div></div>`).join('')}</div></div>
+    <div class="photolist">${PL.map((p, i) => `<div class="photorow ${PHOTOS[i] ? 'has' : ''}"><div class="thumb">${cardArt(i)}</div><span>${i + 1}. ${esc(pName(i))} <span class="muted">${p.no}번</span>${PHOTOS[i] ? '<em class="phok">사진 있음</em>' : ''}</span><button class="btn small" data-act="photo" data-i="${i}">${PHOTOS[i] ? '바꾸기' : '사진 넣기'}</button>${PHOTOS[i] ? `<button class="btn small" data-act="refit" data-i="${i}">맞추기</button><button class="btn small" data-act="unphoto" data-i="${i}">지우기</button>` : ''}<div class="wrow"><span class="wlab">${I.speaker}<span>등장곡: ${WALK.HAVE[i] ? '<b>내가 넣은 곡</b>' : '직접 만든 곡'}</span></span><button class="btn small" data-act="walkplay" data-i="${i}">듣기</button><button class="btn small" data-act="walkset" data-i="${i}">${WALK.HAVE[i] ? '곡 바꾸기' : '곡 넣기'}</button>${WALK.HAVE[i] ? `<button class="btn small" data-act="walkdel" data-i="${i}">곡 지우기</button>` : ''}</div></div>`).join('')}</div></div>
 `, set: `  <h3>설정 <span class="verline">버전 ${APP_VER}</span></h3>
   <div class="card">
     <div class="opt"><span>연출 다시 보기</span><div class="row"><button class="btn small" data-act="rvreplay" data-k="piece">조각</button><button class="btn small" data-act="rvreplay" data-k="card">선수 카드</button><button class="btn small" data-act="rvreplay" data-k="kid">건후 카드</button></div></div>
@@ -6752,7 +6791,7 @@ SCREENS.parent = () => {
   <div class="card small">
     <p style="margin-top:0">한 판은 새 한자 두 개(소개, 보고 쓰기, 혼자 쓰기)와 짧은 퀴즈로 5분쯤 걸려요. 한 단계의 3~4글자를 다 배우면 짝 맞추기와 왕관 도전이 나오고, 왕관 별을 받으면 그 단계의 롯데 선수 카드가 생기고 다음 단계로 넘어가요. 퀴즈에는 앞에서 배운 한자도 섞여 나와요.</p>
     <p>별은 응원 점수예요. 모은 만큼 칭호가 올라가고, 100·250·500·800개에서 홈런 더비 선물이 열려요. 다이아몬드는 공부로만 모이고, 상점과 무료 경기 뒤의 홈런 더비에 써요. 지금까지 모은 다이아몬드 10개마다 선수 카드가 한 장씩 금빛으로 바뀌어요. 예전에 동물 친구를 데려오느라 쓴 다이아몬드는 모두 돌려 드렸어요.</p>
-    <p>선수 순서: ${PL.map((p, i) => `${i + 1} ${esc(p.name)}`).join(', ')}. 등번호는 2026년 12월 롯데 자이언츠 선수단 기준이에요. 이 게임은 가족이 만든 팬 게임이고 구단과는 관계가 없어요.</p>
+    <p>선수 순서: ${PL.map((p, i) => `${i + 1} ${esc(pName(i))}`).join(', ')}. 등번호는 2026년 12월 롯데 자이언츠 선수단 기준이에요. 이 게임은 가족이 만든 팬 게임이고 구단과는 관계가 없어요.</p>
     <p>미션과 시험 연습의 한자는 구몬 학습이 응시하는 대한검정회 한자급수자격검정시험 배정한자 70자(8급 30자, 7급 20자, 6급 20자)예요. 목록과 훈은 공개된 배정한자표를 따랐고, 대한검정회 사이트의 원본 표와는 직접 맞춰 보지 못했어요. 자유 모드의 '더 배우기'에는 시험 범위 밖의 한자 101자가 따로 있어요. 획순은 한국 한자용 animCJK 데이터(Arphic Public License)를 썼어요.</p>
     <p>읽어 주는 목소리는 AI로 만든 목소리(Supertonic 3, MIT 라이선스)를 녹음해 넣은 거예요.</p>
     <p>등장곡은 이 게임을 위해 코드로 새로 지은 짧은 곡이에요. 실제 선수 등장곡이나 구단 응원가가 아니에요. 사진 탭에서 넣은 곡 파일은 이 기기의 브라우저에만 저장되고 다른 기기로 옮겨지지 않아요.</p>
@@ -6804,14 +6843,14 @@ function walkEditor(i, buf, fname) {
   let len = Math.min(12, Math.max(3, Math.floor(buf.duration))), start = 0, prev = null;
   const maxStart = () => Math.max(0, buf.duration - len);
   const stopPrev = () => { try { if (prev) prev.s.stop(); } catch (e) { /* */ } prev = null; const pb = document.getElementById('wPrev'); if (pb) pb.textContent = '들어 보기'; };
-  const html = `<h3 style="margin:0 0 4px">${esc(PL[i].name)} 등장곡</h3>
+  const html = `<h3 style="margin:0 0 4px">${esc(pName(i))} 등장곡</h3>
     <p class="small" style="margin:0 0 10px;word-break:break-all">${esc(fname)} · ${mmss(buf.duration)}</p>
     <div class="opt"><span>시작</span><input type="range" id="wStart" min="0" max="${maxStart().toFixed(1)}" step="0.5" value="0" style="flex:1;min-width:120px"><b id="wT" style="min-width:44px;text-align:right">0:00</b></div>
     <div class="opt"><span>길이</span><div class="seg" id="wLen">${[10, 12, 15].filter(n => n <= buf.duration + 0.5 || n === 10).map(n => `<button data-w="len" data-n="${n}" class="${n === len ? 'on' : ''}">${n}초</button>`).join('')}</div></div>
     <p class="small" style="margin:2px 0 10px">끝 2초는 소리가 점점 작아져요. 곡은 이 기기에만 저장돼요.</p>
     <div class="row"><button class="btn" data-w="prev" id="wPrev">들어 보기</button><button class="btn go" data-m="save">저장</button><button class="btn" data-m="no">취소</button></div>`;
   modal(html, { onclose: stopPrev, save: async () => {
-    try { await WALK.saveSong(i, buf, start, Math.min(len, buf.duration - start), fname); toast(`${esc(PL[i].name)} 등장곡을 저장했어요`); }
+    try { await WALK.saveSong(i, buf, start, Math.min(len, buf.duration - start), fname); toast(`${esc(pName(i))} 등장곡을 저장했어요`); }
     catch (e) { toast('저장하지 못했어요. 이 브라우저는 곡을 저장할 수 없는 것 같아요'); }
     if (route.name === 'parent') render();
   } });
@@ -6903,7 +6942,7 @@ function whenSeen(i) {
   return `${esc(S.name)}는 ${stName(i)}를 깨면 이 카드를 받아요. 그 전에는 어두운 그림자로만 보여요.`;
 }
 function photoSaved(i) {
-  modal(`<h2>${esc(PL[i].name)} 카드에 사진을 넣었어요</h2>${cardHTML(i, 'show', 'big')}<p class="small" style="margin:12px 0">${whenSeen(i)}</p><div class="row"><button class="btn go" data-m="ok">좋아요</button></div>`);
+  modal(`<h2>${esc(pName(i))} 카드에 사진을 넣었어요</h2>${cardHTML(i, 'show', 'big')}<p class="small" style="margin:12px 0">${whenSeen(i)}</p><div class="row"><button class="btn go" data-m="ok">좋아요</button></div>`);
 }
 // draw the picture into the card window: zoom 1 fills it, centred, face kept near the top
 function cardCrop(img, zoom = 1, ox = 0, oy = null) {
@@ -6950,7 +6989,7 @@ async function importPhotoFiles(files) {
     }
     render();
     if (saved.length || skipped) modal(`<h2>사진 ${saved.length}장을 넣었어요</h2>
-      ${saved.length ? `<div class="savedrow">${saved.map(i => `<div class="thumb">${cardArt(i)}<small>${esc(PL[i].name)}</small></div>`).join('')}</div>` : ''}
+      ${saved.length ? `<div class="savedrow">${saved.map(i => `<div class="thumb">${cardArt(i)}<small>${esc(pName(i))}</small></div>`).join('')}</div>` : ''}
       <p class="muted">${skipped ? `${skipped}장은 넣지 않았어요. ` : ''}얼굴 위치는 아래 목록의 '맞추기'로 고칠 수 있어요. 이미 받은 카드는 바로 사진이 보이고, 지금 모으는 카드는 조각 사이로 보이고, 아직 못 받은 카드는 단계를 깨면 보여요.</p>
       <div class="row"><button class="btn go" data-m="ok">좋아요</button></div>`);
   }
@@ -6958,7 +6997,7 @@ async function importPhotoFiles(files) {
 function whoIsThis(url) {
   return new Promise(res => {
     modal(`<div class="whobox"><div class="wholeft"><h2>이 사진은 누구예요?</h2><img class="whoimg" src="${url}" alt=""><button class="btn" data-m="skip">건너뛰기</button></div>
-      <div class="whoright">${pagerHTML('who', PL.map((p, i) => `<button class="btn small ${PHOTOS[i] ? 'has' : ''}" data-m="p${i}">${esc(p.name)}</button>`))}</div></div>`,
+      <div class="whoright">${pagerHTML('who', PL.map((p, i) => `<button class="btn small ${PHOTOS[i] ? 'has' : ''}" data-m="p${i}">${esc(pName(i))}</button>`))}</div></div>`,
     Object.assign({ dismiss: false, skip: () => res(-1) }, Object.fromEntries(PL.map((p, i) => ['p' + i, () => res(i)]))));
   });
 }
@@ -6967,8 +7006,8 @@ function cropDialog(i, img, url) {
   const VW = 240, VH = 300, k = VW / PW;
   let zoom = 1, ox = 0, oy = null;
   const base = Math.max(PW / img.width, PH / img.height);
-  const close = modal(`<h2 style="font-size:24px">${esc(PL[i].name)} 카드 사진</h2><p class="small">사진을 끌어서 얼굴을 맞추고, 두 손가락이나 아래 막대로 크기를 조절해요.</p>
-    <div class="cropwrap"><canvas id="crop" width="${PW}" height="${PH}"></canvas><div class="cropframe"><span>${esc(PL[i].name)} · ${PL[i].no}번</span></div></div>
+  const close = modal(`<h2 style="font-size:24px">${esc(pName(i))} 카드 사진</h2><p class="small">사진을 끌어서 얼굴을 맞추고, 두 손가락이나 아래 막대로 크기를 조절해요.</p>
+    <div class="cropwrap"><canvas id="crop" width="${PW}" height="${PH}"></canvas><div class="cropframe"><span>${esc(pName(i))} · ${PL[i].no}번</span></div></div>
     <input id="zoom" type="range" min="1" max="4" step="0.01" value="1" style="width:100%;margin:12px 0" aria-label="크기">
     <div class="row"><button class="btn" data-m="no">취소</button><button class="btn go" data-m="yes">저장</button></div>`,
   { dismiss: false, no: () => URL.revokeObjectURL(url), yes: () => {
@@ -7068,7 +7107,7 @@ function gpGrid(tiles) {
   const cols = Math.ceil(n / rows);
   return `<div class="gpgrid ${n > 8 ? 'dense' : ''}" style="--cols:${cols};--rows:${rows}">${tiles.join('')}</div>`;
 }
-const batter = k => (k < 0 ? { name: S.name, no: PL[KIDC].no, str: 'eye', img: 'gh' } : { name: PL[k].name, no: PL[k].no, str: GSTR[k], img: String(k === 20 ? 14 : k).padStart(2, '0') });
+const batter = k => (k < 0 ? { name: S.name, no: PL[KIDC].no, str: 'eye', img: 'gh' } : { name: pName(k), no: PL[k].no, str: GSTR[k], img: String(k === 20 ? 14 : k).padStart(2, '0') });
 SCREENS.game = () => {
   if (!G || G.phase === 'pick') {
     if (!G) G = { phase: 'pick', pick: [] };
@@ -7577,7 +7616,7 @@ const ACT = {
   gpick: b => {
     const k = +b.dataset.k; sfx('tap');
     const i = G.pick.indexOf(k);
-    if (i >= 0) G.pick.splice(i, 1); else { if (G.pick.length >= 3) G.pick.shift(); G.pick.push(k); say(k < 0 ? S.name + '!' : PL[k].name + '!'); }
+    if (i >= 0) G.pick.splice(i, 1); else { if (G.pick.length >= 3) G.pick.shift(); G.pick.push(k); say(k < 0 ? S.name + '!' : pName(k) + '!'); }
     render();
   },
   gplay: () => { sfx('tap'); payGame(gameStart); },
@@ -8038,8 +8077,8 @@ function upPicker(pts, lead = '') {
   const g = upGrid(own.length);
   const tile = i => {
     const t = tierOf(i), max = t >= 3;
-    return `<button class="uptile t${t} ${max ? 'max' : ''} ${i === pre ? 'pre' : ''}" data-i="${i}" ${max ? 'disabled' : ''} aria-label="${esc(PL[i].name)} ${tierName(t)}">
-      <span class="ut-art">${cardArt(i)}${t ? `<em>${tierName(t)}</em>` : ''}</span><b>${esc(PL[i].name)}</b>${upPips(i)}</button>`;
+    return `<button class="uptile t${t} ${i === 20 ? 'king' : ''} ${max ? 'max' : ''} ${i === pre ? 'pre' : ''}" data-i="${i}" ${max ? 'disabled' : ''} aria-label="${esc(pName(i))} ${tierName(t)}">
+      <span class="ut-art">${cardArt(i)}${t ? `<em>${tierName(t)}</em>` : ''}</span><b>${esc(pName(i))}</b>${upPips(i)}</button>`;
   };
   const el = document.createElement('div');
   el.className = 'modal upk';
@@ -8096,7 +8135,7 @@ async function showUpgrade(i, from, to) {
   rsfx('sparkle');
   await rvWait(450);
   const lab = stage.querySelector('.rv-uplabel');
-  lab.innerHTML = `<b>${tierName(to)} 카드!</b><span>${esc(PL[i].name)}</span>`;
+  lab.innerHTML = `<b>${tierName(to)} 카드!</b><span>${esc(pName(i))}</span>`;
   lab.classList.add('in'); rsfx('slam'); rsfx('roar');
   rvKid('cheer');
   const cols = to === 3 ? ['#ff9de2', '#9fe8ff', '#b8ffcf', '#fff3a6', '#c8b6ff'] : to === 2 ? ['#ffffff', '#d7dee8', '#a9b6c8'] : ['#ffd34d', '#ffe9a6', '#f0b321'];
