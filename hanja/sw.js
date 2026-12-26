@@ -1,5 +1,5 @@
 // Stores every file of the game at the first visit, then serves them from the device.
-const VERSION = '4068749676';
+const VERSION = 'e6e80c5782';
 const CACHE = 'hanja7-' + VERSION;
 const FILES = ["index.html", "manifest.webmanifest", "apple-touch-icon.png", "icon-512.png"];
 self.addEventListener('install', e => {

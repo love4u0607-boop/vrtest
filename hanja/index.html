@@ -1799,6 +1799,11 @@ body:not(.land) .rv-upwrap{width:min(50vw,calc((100vh - 540px) * .6))}
 .screen:has(> .bar){width:auto;margin-left:calc(-1 * var(--px));margin-right:calc(-1 * var(--px));padding-left:var(--px);padding-right:var(--px)}
 .screen:has(> .lesson-top){width:auto;margin-left:calc(-1 * var(--px));margin-right:calc(-1 * var(--px));padding-left:var(--px);padding-right:var(--px)}
 .uptile.max{opacity:1}
+/* 2.4.2 new exam questions */
+.qsent{font-size:clamp(22px,3.8vmin,36px);line-height:1.7;text-align:center;padding:0 14px;color:var(--navy);word-break:keep-all}
+.qsent .hz{font-size:1.35em;line-height:1}
+.qsent .qsw{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:8px;text-decoration-color:#d81d29;font-weight:700}
+.qsent{font-size:clamp(24px,5.2vmin,46px)}
 
 </style>
 </head>
@@ -5107,6 +5112,137 @@ const QGEN = {
       choices: opts.map(o => ({ html: esc(o), txt: 1, say: o, ok: o === rd })), sayAfter: rd };
   },
 };
+// ---------- mock exams: more kinds of question, and the last exams remembered ----------
+// Extra words (every character in the course's own list) and one simple sentence per word.
+// In a sentence, {} is where the word stands; the particle after it already fits its reading.
+const EX_WORDS = [
+  ['七月', '칠월', '일곱째 달'], ['八月', '팔월', '여덟째 달'], ['九月', '구월', '아홉째 달'], ['二月', '이월', '둘째 달'],
+  ['東門', '동문', '동쪽 문'], ['西門', '서문', '서쪽 문'], ['南門', '남문', '남쪽 문'], ['北門', '북문', '북쪽 문'],
+  ['女人', '여인', '어른 여자'], ['三日', '삼일', '사흘'], ['十日', '십일', '열흘'],
+  ['大人', '대인', '어른'], ['小人', '소인', '어린이'], ['山中', '산중', '산속'], ['水中', '수중', '물속'], ['入山', '입산', '산에 들어감'],
+  ['千金', '천금', '아주 많은 돈'], ['名馬', '명마', '이름난 말'], ['地名', '지명', '땅의 이름'], ['人名', '인명', '사람의 이름'], ['名山', '명산', '이름난 산'],
+];
+const EX_SENT = {
+  '父母': '주말에 {}님과 공원에 갔어요.', '兄弟': '우리 {}는 사이좋게 지내요.', '女子': '{} 화장실은 오른쪽에 있어요.', '男子': '{} 화장실은 왼쪽에 있어요.',
+  '六月': '{}에는 날씨가 더워져요.', '十月': '{}에는 단풍이 예쁘게 들어요.', '五月': '{} 5일은 어린이날이에요.', '南北': '우리나라는 {}으로 길게 뻗어 있어요.',
+  '東西': '{}남북 네 방향을 배웠어요.', '南山': '서울 {}에 올라가 봤어요.', '火山': '{}에서 뜨거운 용암이 흘러나와요.', '江山': '우리 {}은 참 아름다워요.',
+  '大門': '집 {}을 활짝 열었어요.', '靑年': '씩씩한 {}이 짐을 들어 주었어요.', '人口': '우리 마을은 {}가 많지 않아요.', '入口': '놀이공원 {}에서 표를 샀어요.',
+  '出口': '{}는 저쪽에 있어요.', '下山': '해가 지기 전에 {}했어요.', '上下': '엘리베이터가 {}로 움직여요.', '左右': '길을 건널 때는 {}를 잘 살펴요.',
+  '內外': '집 {}를 깨끗이 청소했어요.', '手足': '추운 날에는 {}이 차가워져요.', '男女': '{} 모두 함께 달리기를 했어요.', '外出': '엄마와 함께 {}했어요.',
+  '中年': '옆집 아저씨는 {} 신사예요.', '子女': '부모님은 {}를 사랑해요.', '父子': '{}가 함께 낚시를 갔어요.', '母女': '{}가 손을 잡고 걸어가요.',
+  '出入': '이곳은 {} 금지예요.', '一年': '{}은 열두 달이에요.', '山水': '{}가 아름다운 곳으로 여행을 갔어요.', '東大門': '서울 {}에 가 봤어요.',
+  '南大門': '{} 시장은 사람이 많아요.', '三月': '{}에 입학식을 해요.', '四月': '{}에는 벚꽃이 피어요.', '水門': '댐의 {}을 열었어요.',
+  '江南': '{}은 한강의 남쪽이에요.', '江北': '{}은 한강의 북쪽이에요.', '先生': '{}님께 인사를 했어요.', '生日': '오늘은 내 {}이에요.',
+  '天地': '눈이 내려 {}가 하얘졌어요.', '千年': '{} 된 나무가 있어요.', '百姓': '세종대왕은 {}을 사랑했어요.', '姓名': '종이에 {}을 적어요.',
+  '中心': '공원 {}에 분수가 있어요.', '山林': '{}을 아끼고 보호해요.', '百年': '{} 된 학교예요.', '白馬': '왕자님이 {}를 타고 왔어요.',
+  '人魚': '{} 공주 이야기를 읽었어요.', '生水': '목이 말라서 {}를 마셨어요.', '天下': '{}에서 제일 힘센 장사예요.', '地下': '{} 주차장에 차를 세웠어요.',
+  '名犬': '진돗개는 우리나라 {}이에요.', '七月': '{}에는 여름 방학이 시작돼요.', '八月': '{} 15일은 광복절이에요.', '九月': '{}에는 가을이 시작돼요.',
+  '二月': '{}은 다른 달보다 날수가 적어요.', '東門': '학교 {}으로 들어갔어요.', '西門': '{} 앞에서 친구를 만났어요.', '南門': '{} 쪽으로 걸어갔어요.',
+  '北門': '{} 밖에는 큰 나무가 있어요.', '女人': '{}이 꽃을 들고 있어요.', '三日': '{} 동안 비가 왔어요.', '十日': '{} 뒤에 방학이 시작돼요.',
+  '大人': '{}은 입장료가 더 비싸요.', '小人': '{}은 입장료가 더 싸요.', '山中': '{}에서 새소리를 들었어요.', '水中': '{} 카메라로 물고기를 찍었어요.',
+  '入山': '{} 금지 팻말이 있어요.', '千金': '이 반지는 {}보다 귀해요.', '名馬': '{}가 바람처럼 달려요.', '地名': '지도에서 {}을 찾아요.', '名山': '한라산은 우리나라 {}이에요.',
+};
+// characters that look alike: pick the one that is asked
+const EX_LOOK = ['日目白百口四西', '人入八大火', '大犬天人', '十七土上千', '石右左', '牛生先', '耳目日', '一二三川'];
+const allWords = () => D.words.concat(EX_WORDS);
+function wordsAt(wset) { return allWords().filter(([w]) => [...w].every(ch => wset.has(ch))); }
+const qKey = q => [q.type, q.c && q.c.c, q.word || '', q.type === 'stroke' ? q.after : '', q.type === 'look' || q.type === 'opp' ? q.choices.map(c => c.html).sort().join('') : ''].join('|');
+function underline(s, inner) { const [a, b] = s.split('{}'); return `${esc(a)}<u class="qsw">${inner}</u>${esc(b || '')}`; }
+Object.assign(QGEN, {
+  // a hanja word inside a sentence: how is it read?
+  sent(t, wide, w) {
+    const s = EX_SENT[w[0]]; if (!s) return null;
+    const q = QGEN.word(t, wide, w);
+    return Object.assign(q, { type: 'sent', ask: '밑줄 친 낱말은 어떻게 읽을까요?', askSay: '밑줄 친 낱말은 어떻게 읽을까요?',
+      prompt: `<div class="qsent">${underline(s, `<span class="hz">${w[0]}</span>`)}</div>` });
+  },
+  // the word written in 한글 inside a sentence: which hanja word is it?
+  blank(t, wide, w, pool) {
+    const s = EX_SENT[w[0]]; if (!s) return null;
+    const others = shuffle(pool.filter(x => x[0] !== w[0] && x[1] !== w[1]));
+    const share = others.filter(x => [...x[0]].some(ch => w[0].includes(ch)) && x[0].length === w[0].length);
+    const rest = others.filter(x => !share.includes(x));
+    const picked = [], rd = new Set([w[1]]);
+    for (const x of share.concat(rest)) { if (picked.length >= 3) break; if (rd.has(x[1])) continue; rd.add(x[1]); picked.push(x); }
+    if (picked.length < 3) return null;
+    const opts = shuffle([w, ...picked]);
+    return { type: 'blank', c: t, word: w[0], ask: '밑줄 친 낱말에 맞는 한자는?', askSay: '밑줄 친 낱말에 맞는 한자를 골라 볼까요?',
+      prompt: `<div class="qsent">${underline(s, esc(w[1]))}</div>`,
+      choices: opts.map(o => ({ html: `<span class="hz">${o[0]}</span>`, ok: o === w })), sayAfter: w[1] };
+  },
+  // what does this word mean?
+  wmean(t, wide, w, pool) {
+    const others = shuffle(pool.filter(x => x[0] !== w[0] && !x[2].includes(w[2]) && !w[2].includes(x[2])));
+    const picked = [], seen = new Set([w[2]]);
+    for (const x of others) { if (picked.length >= 3) break; if (seen.has(x[2])) continue; seen.add(x[2]); picked.push(x); }
+    if (picked.length < 3) return null;
+    const opts = shuffle([w, ...picked]);
+    return { type: 'wmean', c: t, word: w[0], ask: '이 낱말의 뜻은 무엇일까요?', askSay: '이 낱말의 뜻은 무엇일까요?',
+      prompt: `<div class="qword hz">${w[0]}</div><div class="muted" style="font-size:20px">${esc(w[1])}</div>`,
+      choices: opts.map(o => ({ html: esc(o[2]), txt: 1, ok: o === w })), sayAfter: `${w[1]}, ${w[2]}` };
+  },
+  // look-alike characters
+  look(t, wide, group) {
+    const inG = [...group].map(ch => CH[ch]).filter(c => c && wide.includes(c));
+    if (inG.length < 3 || !inG.includes(t)) return null;
+    let opts = shuffle(inG).filter(c => c !== t).slice(0, 3);
+    const seen = new Set(opts.map(reading).concat(reading(t)));
+    if (opts.some(c => reading(c) === reading(t)) || seen.size < opts.length + 1) return null;
+    if (opts.length < 3) opts = opts.concat(distractChars(t, wide, 3 - opts.length, c => !opts.includes(c)));
+    opts = shuffle([t, ...opts]);
+    return { type: 'look', c: t, ask: '생김새가 비슷해요. 알맞은 한자는?', askSay: '생김새가 비슷한 한자 중에서 알맞은 한자를 골라 볼까요?', auto: reading(t),
+      prompt: `<div class="qtext">${esc(reading(t))}</div>`, choices: opts.map(o => ({ html: `<span class="hz">${o.c}</span>`, ok: o === t })) };
+  },
+});
+// The mix of a 25-question exam (doubled for 50). Recently seen questions and characters come last.
+const EX_PLAN = { c2hun: 5, hun2c: 4, word: 2, sent: 3, blank: 2, wmean: 2, look: 2, opp: 2, stroke: 2, pic: 1 };
+function examQuestions(lv) {
+  const pool = LV_POOL(lv), N = COURSES[lv].exam.n, wide = pool;
+  const wset = new Set(wide.map(c => c.c));
+  const words = wordsAt(wset);
+  const sentW = words.filter(w => EX_SENT[w[0]]);
+  const pairs = D.opp.filter(p => wset.has(p[0]) && wset.has(p[1]));
+  const looks = EX_LOOK.filter(g => [...g].filter(ch => wset.has(ch)).length >= 3);
+  const hist = (S.exHist && S.exHist[lv]) || [];
+  const seenQ = new Set(hist.flat()), seenC = {};
+  hist.flat().forEach(k => { const c = k.split('|')[1]; seenC[c] = (seenC[c] || 0) + 1; });
+  const tgt = w => { const cs = [...w[0]].map(ch => CH[ch]).filter(c => c && wset.has(c.c)); return cs[rnd(cs.length)]; };
+  const make = type => {
+    if (type === 'word' || type === 'wmean') { const w = pick(words); return QGEN[type](tgt(w), wide, w, words); }
+    if (type === 'sent' || type === 'blank') { if (!sentW.length) return null; const w = pick(sentW); return QGEN[type](tgt(w), wide, w, words); }
+    if (type === 'opp') { if (!pairs.length) return null; const p = pick(pairs); return QGEN.opp(CH[p[rnd(2)]], wide, p); }
+    if (type === 'look') { if (!looks.length) return null; const g = pick(looks); const inG = [...g].filter(ch => wset.has(ch)); return QGEN.look(CH[pick(inG)], wide, g); }
+    if (type === 'pic') { const wp = wide.filter(c => A.PICS[c.c]); return wp.length ? QGEN.pic(pick(wp), wide) : null; }
+    return QGEN[type] ? QGEN[type](pick(wide), wide) : null;
+  };
+  let plan = [];
+  Object.entries(EX_PLAN).forEach(([t, n]) => { for (let k = 0; k < n * (N / 25); k++) plan.push(t); });
+  plan = shuffle(plan).slice(0, N);
+  while (plan.length < N) plan.push('c2hun');
+  const used = new Set(), usedC = {}, qs = [];
+  for (const type of plan) {
+    let best = null, bestSc = 1e9;
+    for (let tr = 0; tr < 16; tr++) {
+      let q = null;
+      try { q = make(type); } catch (e) { q = null; }
+      if (!q || !q.c) continue;
+      const k = qKey(q);
+      if (used.has(k)) continue;
+      const sc = (seenQ.has(k) ? 20 : 0) + (usedC[q.c.c] || 0) * 4 + (seenC[q.c.c] || 0) * 0.6 + Math.random();
+      if (sc < bestSc) { best = q; bestSc = sc; }
+    }
+    if (!best) { const t = pick(wide); best = QGEN[pick(['c2hun', 'hun2c'])](t, wide); }
+    used.add(qKey(best)); usedC[best.c.c] = (usedC[best.c.c] || 0) + 1;
+    qs.push(best);
+  }
+  examDone(lv, qs);
+  return qs;
+}
+// remember the last three exams of each level
+function examDone(lv, qs) {
+  S.exHist = S.exHist || {};
+  S.exHist[lv] = [qs.map(qKey)].concat(S.exHist[lv] || []).slice(0, 3);
+}
 function strokeSVG(ch, k) {
   const d = STROKES && STROKES[ch];
   if (!d) return '';
@@ -5143,6 +5279,8 @@ function buildQuiz(opts) {
     if (targets.length < 10) targets = targets.concat(weightedPick(seen.filter(c => !targets.includes(c)), 10 - targets.length));
     targets = shuffle(targets);
     maxSt = Math.max(0, ...targets.map(c => c.st));
+  } else if (opts.mode === 'exam') {
+    return examQuestions(opts.lv);
   } else {
     // practice exam: 25 questions from the 8급 30 or all 50 characters
     const pool = LV_POOL(opts.lv), N = COURSES[opts.lv].exam.n;
@@ -5537,7 +5675,7 @@ addPack('audio/d.bin', [["누굴까?", 0, 5613], ["조각이 한 개 남았어!"
 // One big start button leads into a "round": meet a new character, trace it with help,
 // write it alone, repeat for a second character, then a short quiz and a treasure chest.
 {
-const APP_VER = '2.4.1';
+const APP_VER = '2.4.2';
 const app = document.getElementById('app');
 
 // ---------- where the child is on the journey ----------
